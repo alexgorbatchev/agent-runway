@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import { TriangleAlertIcon } from "lucide-react";
 import {
   Alert,
+  AlertActions,
   AlertDescription,
+  ButtonLink,
   Card,
   CardAction,
   CardContent,
@@ -38,6 +40,13 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
             <Alert variant="warning">
               <TriangleAlertIcon aria-hidden="true" />
               <AlertDescription>{provider.notice}</AlertDescription>
+              {provider.sign_in_url && (
+                <AlertActions>
+                  <ButtonLink href={provider.sign_in_url} variant="outline">
+                    Sign in to {provider.name}
+                  </ButtonLink>
+                </AlertActions>
+              )}
             </Alert>
           )}
           {provider.limits.map((limit, index) => (

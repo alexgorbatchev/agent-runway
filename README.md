@@ -33,7 +33,7 @@ The same figures in a terminal:
 - The history is a SQLite file in `~/.local/state/agent-runway` that only your user can read. Readings are kept for 90 days.
 - `usage show` reuses figures up to 6 minutes old. Otherwise it starts the provider CLIs, which takes a few seconds.
 - When a check fails, the last good figures stay visible with the reason. After 15 minutes they are marked as out of date.
-- The service listens on this computer only and has no sign-in. It refuses requests for host names it does not know, so websites cannot read it through your browser.
+- The service listens on this computer only, unless a sign-in proxy guards it, and has no sign-in of its own. It refuses requests for host names it does not know, so websites cannot read it through your browser.
 - Results go to stdout and errors to stderr. Exit code 1 is a failure and 2 means wrong arguments. A report in which one provider failed still exits with 0.
 
 # Installation
@@ -108,6 +108,17 @@ Times are UTC. `runs_out_at` is `null` when the limit lasts until its reset, and
 
 To open the dashboard from another device, put a reverse proxy that handles sign-in in front of it and pass the proxy's host name with `--allow-host`.
 
+When the proxy runs on another host or in another container, the service has to listen on a network address. It does so only with `--trusted-user-header`, naming the header in which the proxy passes on who signed in. Requests without that header are refused, except for `/health`. The proxy must set or remove the header on every request, so that nobody can send their own.
+
+```sh
+agent-runway service run --listen 0.0.0.0:7869 \
+  --allow-host runway.example.com \
+  --trusted-user-header X-Forwarded-User \
+  --sign-in-url https://agent-auth.example.com
+```
+
+`--sign-in-url` suits a server where nobody uses a terminal. When a provider is signed out, the dashboard links to that page, for example an [agent-auth hub](https://github.com/alexgorbatchev/agent-auth-cli), and the endpoint returns it as `sign_in_url`.
+
 # Options & Flags
 
 | Flag | Short | Default | Description |
@@ -135,9 +146,11 @@ To open the dashboard from another device, put a reverse proxy that handles sign
 
 | Flag | Short | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--listen <addr:port>` | | `127.0.0.1:7869` | Loopback address for the dashboard and endpoint |
+| `--listen <addr:port>` | | `127.0.0.1:7869` | Address for the dashboard and endpoint. Anything but a loopback address needs `--trusted-user-header`. |
 | `--interval <minutes>` | | `5` | Minutes between checks, from 1 to 1440 |
 | `--allow-host <host>` | | | Also answer requests for this host name. Repeatable. |
+| `--trusted-user-header <header>` | | | Refuse requests without this header, which a sign-in proxy sets for the people it admits |
+| `--sign-in-url <url>` | | | Page where the provider CLIs are signed in, for the dashboard to link to |
 | `--provider-bin <name=path>` | | | Use this executable for a provider instead of the one on `PATH`. Repeatable. |
 
 `service install` uses launchd on macOS and a systemd user unit on Linux, and remembers the current `PATH` to find the provider CLIs. Run it again to change its options. `service uninstall` stops the service and keeps the history. `service status` accepts `--json`.

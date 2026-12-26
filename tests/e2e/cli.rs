@@ -194,6 +194,9 @@ fn explains_wrong_arguments() {
         &["usage", "history", "codex", "--since", "yesterday"],
         &["service", "run", "--interval", "0"],
         &["service", "run", "--listen", "nowhere"],
+        &["service", "run", "--sign-in-url", "javascript:alert(1)"],
+        &["service", "run", "--sign-in-url", "hub.example"],
+        &["service", "run", "--trusted-user-header", "not a header"],
         &["unknown"],
     ] {
         let output = world.run(args);

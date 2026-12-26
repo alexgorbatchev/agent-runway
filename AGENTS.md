@@ -22,7 +22,7 @@ Development requires Rust 1.89 or newer, Bun 1.5 or newer, `just`, and `cargo-ll
 - **Embedded bundle**: The binary embeds `web/dist/`, which is not in Git. Build it with `just web build` before running `cargo` directly; the root recipes already do.
 - **Page checks**: `@alexgorbatchev/typescript-ai-policy` and `ts-unused` gate `web/`. Fix the code instead of disabling a rule. Every component needs a story with a `play` test.
 - **Owner's packages**: Pin `@alexgorbatchev/*` and `ts-unused` to full commit SHAs of their `package` branches.
-- **Network**: The service has no authentication. Keep the loopback-only listener, the host name check and the content security policy, which allows scripts only from the service itself.
+- **Network**: The service has no authentication. Listen beyond loopback only with `--trusted-user-header`, and refuse every request without that header except `/health`. Keep the host name check and the content security policy, which allows scripts only from the service itself.
 - **Skill and README**: Update `skills/agent-runway/SKILL.md` (with `last_modified`) and `README.md` in the same change as any command, option, default, environment variable, output or API change.
 - **Tests**: Use the stand-in CLIs in `tests/fixtures` and an isolated home directory. Never run a test against a real account, launchd or systemd.
 - **Public repository**: Keep ticket numbers, private host names, account details and real usage data out of commits and tracked files.

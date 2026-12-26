@@ -67,6 +67,7 @@ export const fixture_codex: IProvider = {
   headline: "Runs out in 1d 8h",
   detail: "Weekly limit, resets in 2d",
   notice: null,
+  sign_in_url: null,
   limits: [fixture_runningOut, fixture_unused],
 };
 
@@ -79,7 +80,17 @@ export const fixture_missing: IProvider = {
   headline: "No data",
   detail: "Antigravity is not installed here.",
   notice: "Antigravity is not installed here.",
+  sign_in_url: null,
   limits: [],
+};
+
+export const fixture_signedOut: IProvider = {
+  ...fixture_missing,
+  id: "claude",
+  name: "Claude",
+  detail: "Signed out.",
+  notice: "Signed out.",
+  sign_in_url: "https://hub.example/",
 };
 
 export const fixture_dashboard: IDashboard = {

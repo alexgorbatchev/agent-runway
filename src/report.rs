@@ -41,6 +41,9 @@ pub struct ProviderReport {
     pub limits: Vec<Limit>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_usage: Option<ExtraUsageInfo>,
+    /// Where to sign in, when signed out and the service was told.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sign_in_url: Option<String>,
 }
 
 /// Percentages are of the whole limit, and rates are percent per hour.
@@ -117,6 +120,7 @@ fn provider_report(store: &Store, provider: Provider, now: i64) -> Result<Provid
         runs_out_at: None,
         limits: Vec::new(),
         extra_usage: None,
+        sign_in_url: None,
     };
     let Some(report) = latest.report else {
         return Ok(result);

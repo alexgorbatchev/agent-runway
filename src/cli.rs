@@ -6,6 +6,7 @@ use crate::{
     supervisor::{Job, Supervisor},
 };
 use anyhow::{Context, Result, bail};
+use axum::http::{HeaderName, Uri};
 use chrono::Utc;
 use clap::{Arg, ArgAction, ArgMatches, Command, error::ErrorKind, value_parser};
 use cli_command_kit::{
@@ -144,7 +145,7 @@ fn service_options(command: Command) -> Command {
                 .value_name("addr:port")
                 .default_value(DEFAULT_LISTEN)
                 .value_parser(value_parser!(SocketAddr))
-                .help("Loopback address for the dashboard and endpoint"),
+                .help("Address for the dashboard and endpoint; anything but loopback needs --trusted-user-header"),
         )
         .arg(
             Arg::new("interval")
@@ -161,11 +162,33 @@ fn service_options(command: Command) -> Command {
                 .action(ArgAction::Append)
                 .help("Also answer requests for this host name, for a reverse proxy (repeatable)"),
         )
+        .arg(
+            Arg::new("trusted-user-header")
+                .long("trusted-user-header")
+                .value_name("header")
+                .value_parser(value_parser!(HeaderName))
+                .help("Refuse requests without this header, which a sign-in proxy sets for the people it admits"),
+        )
+        .arg(
+            Arg::new("sign-in-url")
+                .long("sign-in-url")
+                .value_name("url")
+                .value_parser(parse_web_address)
+                .help("Page where the provider CLIs are signed in, such as an agent-auth hub, for the dashboard to link to"),
+        )
         .arg(binaries())
 }
 
 fn parse_provider(name: &str) -> Result<Provider, String> {
     collect::provider(name).ok_or_else(|| "use codex, claude or antigravity".into())
+}
+
+fn parse_web_address(text: &str) -> Result<String, String> {
+    let address: Uri = text.parse().map_err(|_| "not a web address")?;
+    match address.scheme_str() {
+        Some("http" | "https") => Ok(text.to_owned()),
+        _ => Err("use an http or https address".into()),
+    }
 }
 
 pub fn help_options() -> Result<HelpOptions> {
@@ -328,9 +351,10 @@ fn settings(args: &ArgMatches, state_dir: PathBuf) -> Result<Settings> {
     ) else {
         bail!("the service needs an address and an interval");
     };
-    if !listen.ip().is_loopback() {
+    let trusted_user_header = args.get_one::<HeaderName>("trusted-user-header").cloned();
+    if !listen.ip().is_loopback() && trusted_user_header.is_none() {
         bail!(
-            "--listen must be a loopback address; use a reverse proxy with --allow-host to reach the dashboard from elsewhere"
+            "the service has no sign-in, so --listen must be a loopback address unless --trusted-user-header names the header of a sign-in proxy in front of it"
         );
     }
     Ok(Settings {
@@ -342,6 +366,8 @@ fn settings(args: &ArgMatches, state_dir: PathBuf) -> Result<Settings> {
             .flatten()
             .cloned()
             .collect(),
+        trusted_user_header,
+        sign_in_url: args.get_one::<String>("sign-in-url").cloned(),
         state_dir,
     })
 }
@@ -394,6 +420,12 @@ async fn install(
     option("--interval", (settings.interval.as_secs() / 60).to_string());
     for host in settings.allowed_hosts {
         option("--allow-host", host);
+    }
+    if let Some(name) = settings.trusted_user_header {
+        option("--trusted-user-header", name.to_string());
+    }
+    if let Some(url) = settings.sign_in_url {
+        option("--sign-in-url", url);
     }
     for (name, path) in &binaries {
         option("--provider-bin", format!("{name}={}", utf8(path)?));

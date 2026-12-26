@@ -2,14 +2,16 @@
 
 use crate::{
     collect::{self, Collector, PROVIDERS, Provider},
-    page, report,
+    page,
+    report::{self, Report},
     store::Store,
 };
+use agent_auth_cli::protocol::ProviderUsageState;
 use anyhow::{Context, Result, bail};
 use axum::{
     Json, Router,
     extract::{Path, Query, Request, State},
-    http::{HeaderValue, StatusCode, header},
+    http::{HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
     routing::get,
@@ -19,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::{
     fs::{self, File, TryLockError},
-    net::SocketAddr,
+    net::{Ipv4Addr, SocketAddr},
     path::PathBuf,
     sync::{Arc, Mutex, MutexGuard, PoisonError},
     time::Duration,
@@ -38,6 +40,10 @@ pub struct Settings {
     pub interval: Duration,
     /// Host names a reverse proxy may pass on, besides the loopback names.
     pub allowed_hosts: Vec<String>,
+    /// The header in which an authenticating proxy names the person it let through.
+    pub trusted_user_header: Option<HeaderName>,
+    /// Where people sign the provider CLIs in, when that is not this computer's terminal.
+    pub sign_in_url: Option<String>,
     pub state_dir: PathBuf,
 }
 
@@ -52,11 +58,23 @@ pub struct Running {
 struct App {
     store: Mutex<Store>,
     allowed_hosts: Vec<String>,
+    trusted_user_header: Option<HeaderName>,
+    sign_in_url: Option<String>,
 }
 
 impl App {
     fn store(&self) -> MutexGuard<'_, Store> {
         self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn report(&self, store: &Store, providers: &[Provider]) -> Result<Report> {
+        let mut report = report::build(store, providers, Utc::now().timestamp())?;
+        for provider in &mut report.providers {
+            if provider.status == ProviderUsageState::Unauthenticated.as_str() {
+                provider.sign_in_url.clone_from(&self.sign_in_url);
+            }
+        }
+        Ok(report)
     }
 }
 
@@ -83,11 +101,6 @@ pub async fn run(
     collector: Collector,
     ready: impl FnOnce(&Running) -> Result<()>,
 ) -> Result<()> {
-    if !settings.listen.ip().is_loopback() {
-        bail!(
-            "--listen must be a loopback address; use a reverse proxy to reach the dashboard from elsewhere"
-        );
-    }
     let store = Store::open(&settings.state_dir)?;
     let lock = File::create(settings.state_dir.join("service.lock"))?;
     match lock.try_lock() {
@@ -100,9 +113,13 @@ pub async fn run(
     let listener = TcpListener::bind(settings.listen)
         .await
         .with_context(|| format!("could not listen on {}", settings.listen))?;
+    let mut address = listener.local_addr()?;
+    if address.ip().is_unspecified() {
+        address.set_ip(Ipv4Addr::LOCALHOST.into());
+    }
     let running = Running {
         pid: std::process::id(),
-        url: format!("http://{}", listener.local_addr()?),
+        url: format!("http://{address}"),
         interval_minutes: settings.interval.as_secs() / 60,
     };
     fs::write(&details, serde_json::to_vec(&running)?)?;
@@ -110,6 +127,8 @@ pub async fn run(
     let app = Arc::new(App {
         store: Mutex::new(store),
         allowed_hosts: settings.allowed_hosts,
+        trusted_user_header: settings.trusted_user_header,
+        sign_in_url: settings.sign_in_url,
     });
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
@@ -185,20 +204,32 @@ fn router(app: Arc<App>) -> Router {
 }
 
 /// Refuse foreign host names, so a website cannot point its own name at this address and read
-/// the answers, and add the response headers every page needs.
+/// the answers. Behind an authenticating proxy, also refuse requests that did not pass it. Then
+/// add the response headers every page needs.
 async fn guard(State(app): State<Arc<App>>, request: Request, next: Next) -> Response {
     let host = request
         .headers()
         .get(header::HOST)
         .and_then(|value| value.to_str().ok());
-    let mut response = if host.is_some_and(|host| host_allowed(host, &app.allowed_hosts)) {
-        next.run(request).await
-    } else {
+    // A proxy adds the header to every request it admits. Health checks do not go through it.
+    let identified = app.trusted_user_header.as_ref().is_none_or(|name| {
+        let user = request.headers().get(name);
+        request.uri().path() == "/health" || user.is_some_and(|user| !user.is_empty())
+    });
+    let mut response = if !host.is_some_and(|host| host_allowed(host, &app.allowed_hosts)) {
         failure(
             StatusCode::MISDIRECTED_REQUEST,
             "host_not_allowed",
             "This host name is not allowed. Start the service with --allow-host to add it.",
         )
+    } else if !identified {
+        failure(
+            StatusCode::FORBIDDEN,
+            "sign_in_required",
+            "This request did not come through the sign-in proxy.",
+        )
+    } else {
+        next.run(request).await
     };
     let headers = response.headers_mut();
     for (name, value) in [
@@ -223,14 +254,13 @@ fn host_allowed(host: &str, allowed: &[String]) -> bool {
 
 /// The page's own data. Scripts should use `/api/v1/usage`, whose shape is stable.
 async fn dashboard(State(app): State<Arc<App>>) -> Result<Response, Failure> {
-    let now = Utc::now().timestamp();
     let store = app.store();
-    let report = report::build(&store, &PROVIDERS, now)?;
+    let report = app.report(&store, &PROVIDERS)?;
     Ok(Json(page::build(&store, &report)?).into_response())
 }
 
 async fn usage(State(app): State<Arc<App>>) -> Result<Response, Failure> {
-    let report = report::build(&app.store(), &PROVIDERS, Utc::now().timestamp())?;
+    let report = app.report(&app.store(), &PROVIDERS)?;
     Ok(Json(report).into_response())
 }
 
@@ -239,7 +269,7 @@ async fn provider_usage(
     Path(name): Path<String>,
 ) -> Result<Response, Failure> {
     let provider = find(&name)?;
-    let report = report::build(&app.store(), &[provider], Utc::now().timestamp())?;
+    let report = app.report(&app.store(), &[provider])?;
     Ok(Json(report).into_response())
 }
 

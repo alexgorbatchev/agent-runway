@@ -34,6 +34,8 @@ pub struct Provider {
     pub detail: String,
     /// Why the figures are missing or old.
     pub notice: Option<String>,
+    /// Where the page's button for signing in leads.
+    pub sign_in_url: Option<String>,
     pub limits: Vec<Row>,
 }
 
@@ -80,6 +82,7 @@ pub fn build(store: &Store, report: &Report) -> Result<Dashboard> {
                 headline: headline.title,
                 detail: headline.detail,
                 notice: notice(provider),
+                sign_in_url: provider.sign_in_url.clone(),
                 limits: provider
                     .limits
                     .iter()

@@ -18,6 +18,7 @@ export interface IProvider {
   headline: string;
   detail: string;
   notice: string | null;
+  sign_in_url: string | null;
   limits: ILimit[];
 }
 

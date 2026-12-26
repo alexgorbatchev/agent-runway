@@ -18,8 +18,12 @@ struct Service {
 
 impl Service {
     fn start(world: &World, extra: &[&str]) -> Self {
+        Self::listen(world, "127.0.0.1:0", extra)
+    }
+
+    fn listen(world: &World, address: &str, extra: &[&str]) -> Self {
         let mut child = world
-            .command(&["service", "run", "--listen", "127.0.0.1:0"])
+            .command(&["service", "run", "--listen", address])
             .args(extra)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -37,13 +41,18 @@ impl Service {
     }
 
     fn get(&self, path: &str, host: &str) -> (u16, String) {
+        self.get_as(path, host, "")
+    }
+
+    /// `headers` are whole lines, each with its line ending.
+    fn get_as(&self, path: &str, host: &str, headers: &str) -> (u16, String) {
         let mut stream = TcpStream::connect(&self.address).unwrap();
         stream
             .set_read_timeout(Some(Duration::from_secs(10)))
             .unwrap();
         write!(
             stream,
-            "GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+            "GET {path} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\n\r\n"
         )
         .unwrap();
         let mut response = String::new();
@@ -200,6 +209,49 @@ fn reports_failures_without_details_and_stops_on_interrupt() {
 }
 
 #[test]
+fn a_sign_in_proxy_guards_other_addresses() {
+    let world = World::new();
+    fs::remove_file(world.bin().join("claude.json")).unwrap();
+    let error = failure(&world.run(&["service", "run", "--listen", "0.0.0.0:0"]));
+    assert!(error.contains("--trusted-user-header"), "{error}");
+    let service = Service::listen(
+        &world,
+        "0.0.0.0:0",
+        &[
+            "--allow-host",
+            "runway.example",
+            "--trusted-user-header",
+            "X-Forwarded-User",
+            "--sign-in-url",
+            "https://hub.example",
+        ],
+    );
+    assert!(service.address.starts_with("127.0.0.1:"));
+    let user = "X-Forwarded-User: sam\r\n";
+    for path in ["/", "/assets/app.js", "/dashboard.json", "/api/v1/usage"] {
+        for headers in ["", "X-Forwarded-User: \r\n"] {
+            let (status, body) = service.get_as(path, "runway.example", headers);
+            assert_eq!(status, 403, "{path}");
+            assert!(body.contains("sign_in_required"), "{body}");
+        }
+        assert_eq!(service.get_as(path, "runway.example", user).0, 200);
+        assert_eq!(service.get_as(path, "attacker.example", user).0, 421);
+    }
+    assert_eq!(service.json("/health").0, 200);
+
+    let mut claude = Value::Null;
+    wait_until("the first check", || {
+        let response = service.get_as("/dashboard.json", "runway.example", user).1;
+        let body = response.split_once("\r\n\r\n").unwrap().1;
+        claude = serde_json::from_str::<Value>(body).unwrap()["providers"][1].take();
+        claude["notice"] == "Signed out."
+    });
+    assert_eq!(claude["sign_in_url"], "https://hub.example");
+    let codex = service.get_as("/api/v1/usage/codex", "runway.example", user);
+    assert!(!codex.1.contains("sign_in_url"), "{}", codex.1);
+}
+
+#[test]
 fn needs_a_free_address() {
     let world = World::new();
     let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -299,6 +351,10 @@ fn installs_replaces_and_removes_the_service() {
             "7",
             "--allow-host",
             "runway.example",
+            "--trusted-user-header",
+            "X-Forwarded-User",
+            "--sign-in-url",
+            "https://hub.example",
             "--provider-bin",
             &codex,
         ],
@@ -310,6 +366,8 @@ fn installs_replaces_and_removes_the_service() {
         "--interval",
         "7",
         "runway.example",
+        "x-forwarded-user",
+        "https://hub.example",
         &codex,
         &world.bin().display().to_string(),
     ] {

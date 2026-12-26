@@ -59,6 +59,7 @@ pub fn problem(provider: &ProviderReport) -> Option<String> {
     }
     match provider.status {
         "pending" => Some("Waiting for the first check.".into()),
+        "unauthenticated" if provider.sign_in_url.is_some() => Some("Signed out.".into()),
         "unauthenticated" => Some(format!(
             "Signed out. Run `agent-auth provider login {}`.",
             provider.provider
@@ -206,6 +207,7 @@ mod tests {
             runs_out_at: None,
             limits: Vec::new(),
             extra_usage: None,
+            sign_in_url: None,
         }
     }
 
@@ -294,6 +296,8 @@ mod tests {
         assert!(problem(&provider).unwrap().contains("first check"));
         provider.status = "unauthenticated";
         assert!(problem(&provider).unwrap().contains("provider login codex"));
+        provider.sign_in_url = Some("https://hub.example".into());
+        assert_eq!(problem(&provider).unwrap(), "Signed out.");
         provider.status = "unavailable";
         assert!(problem(&provider).unwrap().contains("does not report"));
         provider.status = "available";

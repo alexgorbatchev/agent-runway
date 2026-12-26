@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { ProviderCard } from "../ProviderCard";
-import { fixture_codex, fixture_missing } from "./fixtures";
+import { fixture_codex, fixture_missing, fixture_signedOut } from "./fixtures";
 
 const meta: Meta<typeof ProviderCard> = {
   component: ProviderCard,
@@ -28,5 +28,17 @@ export const NotInstalled: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("alert")).toHaveTextContent("Antigravity is not installed here.");
     await expect(canvas.queryByRole("article")).toBeNull();
+    await expect(canvas.queryByRole("link")).toBeNull();
+  },
+};
+
+export const SignedOut: Story = {
+  args: { provider: fixture_signedOut },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Signed out.");
+    await expect(canvas.getByRole("link", { name: "Sign in to Claude" })).toHaveAttribute(
+      "href",
+      "https://hub.example/",
+    );
   },
 };

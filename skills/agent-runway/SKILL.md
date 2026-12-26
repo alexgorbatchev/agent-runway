@@ -4,7 +4,7 @@ description: Use when checking how much of a Codex, Claude or Antigravity (agy) 
 author: alexgorbatchev
 metadata:
   created_on: 2026-12-25 16:55
-  last_modified: 2026-12-25 22:53
+  last_modified: 2026-12-25 23:51
   status: current
 ---
 
@@ -58,9 +58,11 @@ In JSON the rates are `burn_rate`, `average_burn_rate` (since the window started
 
 Options of `service run` and `service install`:
 
-- `--listen <addr:port>`: value, a loopback address, default `127.0.0.1:7869`; port 0 picks a free one.
+- `--listen <addr:port>`: value, default `127.0.0.1:7869`; port 0 picks a free one. Any address but loopback needs `--trusted-user-header`.
 - `--interval <minutes>`: uint64 from 1 to 1440, default `5`.
 - `--allow-host <host>`: string, repeatable. Also answer for this host name behind a reverse proxy. The service has no sign-in of its own, so the proxy has to control access.
+- `--trusted-user-header <header>`: string. Refuse requests without this header (`403 sign_in_required`), except `/health`. Name the header a sign-in proxy sets, and removes from what clients send, for the people it admits.
+- `--sign-in-url <url>`: string, an http or https page where the provider CLIs are signed in, such as an agent-auth hub. The dashboard links to it and the JSON carries it as `sign_in_url` for signed-out providers.
 - `--provider-bin <name=path>`: string, repeatable. Executable for a provider instead of the one on `PATH`.
 
 Global: `--state-dir <dir>` path (`AGENT_RUNWAY_STATE_DIR`), default `$XDG_STATE_HOME/agent-runway` or `~/.local/state/agent-runway`; `-h`, `--help` bool; `-V`, `--version` bool. `AGENT` selects agent output.
@@ -69,7 +71,7 @@ Exit codes: `0` success, including reports in which a provider's check failed; `
 
 ## Recovery
 
-- `status:unauthenticated`: the user signs in with `agent-auth provider login <provider>` or the provider's own CLI.
+- `status:unauthenticated`: the user signs in with `agent-auth provider login <provider>` or the provider's own CLI, or at `sign_in_url` when the JSON has one.
 - `error:provider_not_found` in the service only: it uses the `PATH` from when it was installed. Run `service install` again from a shell that finds the CLI.
 - `service install` reports that the service did not start: read `service.log` in the state directory.
 
