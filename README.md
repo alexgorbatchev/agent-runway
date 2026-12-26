@@ -74,7 +74,7 @@ Codex: Runs out in 1d 8h (Weekly limit, resets in 2d 5h)
 └──────────────┴──────┴───────────┴─────────────┴──────────────────────────────┴───────────────────┘
 Checked just now
 
-Claude: Lasts until reset (Weekly limit, 73% used by then)
+Claude: Lasts until reset (Weekly limit, 73% used at reset)
 ┌──────────────┬──────┬───────────┬─────────────┬───────────────────┬───────────────────┐
 │ Limit        ┆ Used ┆ Burn rate ┆ Sustainable ┆ Runs out          ┆ Resets            │
 ╞══════════════╪══════╪═══════════╪═════════════╪═══════════════════╪═══════════════════╡

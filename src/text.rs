@@ -129,7 +129,7 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
             title: "Lasts until reset".into(),
             detail: if limit.used_percent > 0.0 {
                 format!(
-                    "{}, {} used by then",
+                    "{}, {} used at reset",
                     limit.name,
                     percent(projected(&limit))
                 )
@@ -254,7 +254,7 @@ mod tests {
         let mut busy = limit(State::Lasts, Some(9_000));
         busy.projected_percent_at_reset = Some(81.0);
         provider.limits.push(busy);
-        assert_eq!(headline(&provider, now).detail, "X, 81% used by then");
+        assert_eq!(headline(&provider, now).detail, "X, 81% used at reset");
 
         provider.limits.push(limit(State::RunsOut, None));
         assert_eq!(headline(&provider, now).detail, "X");

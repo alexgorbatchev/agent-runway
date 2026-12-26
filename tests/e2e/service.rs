@@ -139,18 +139,25 @@ fn serves_the_dashboard_and_the_endpoint() {
         page.contains("content-security-policy: default-src 'none'"),
         "{page}"
     );
-    assert!(page.contains("Runs out in 1d"), "{page}");
-    assert!(page.contains("class=\"projected\""), "{page}");
-    assert!(
-        page.contains("Antigravity is not installed here."),
-        "{page}"
-    );
-    assert!(service.get("/app.css", "localhost").1.contains("text/css"));
-    assert!(
-        service
-            .get("/app.js", "localhost")
-            .1
-            .contains("text/javascript")
+    for (path, kind) in [
+        ("/assets/app.css", "text/css"),
+        ("/assets/app.js", "text/javascript"),
+    ] {
+        assert!(page.contains(&format!("\"{path}\"")), "{page}");
+        let (status, asset) = service.get(path, "localhost");
+        assert_eq!(status, 200);
+        assert!(asset.contains(&format!("content-type: {kind}")), "{path}");
+    }
+    let (_, dashboard) = service.json("/dashboard.json");
+    let codex = &dashboard["providers"][0];
+    let headline = codex["headline"].as_str().unwrap();
+    assert!(headline.starts_with("Runs out in 1d"), "{headline}");
+    let chart = &codex["limits"][0]["chart"];
+    assert_eq!(chart["points"][0][1], 60.0);
+    assert_eq!(chart["projection"][1], 100.0);
+    assert_eq!(
+        dashboard["providers"][2]["notice"],
+        "Antigravity is not installed here."
     );
     assert_eq!(service.get("/", "attacker.example").0, 421);
 

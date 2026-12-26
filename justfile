@@ -1,26 +1,29 @@
 set dotenv-load := false
 
+# The dashboard page
+mod web
+
 default:
     @just --list
 
 # Prepare development dependencies
-setup:
+setup: web::setup
     cargo fetch --locked
 
 # Run the service and its dashboard, using a history of its own inside the checkout
-run *args:
+run *args: web::build
     cargo run --locked -- service run --state-dir .state/dev {{ args }}
 
 # Run the CLI in human mode
-cli *args:
+cli *args: web::build
     cargo run --locked -- {{ args }}
 
 # Run the CLI in agent mode
-cli-ai *args:
+cli-ai *args: web::build
     AGENT=1 cargo run --locked -- {{ args }}
 
 # Run the test suite
-test:
+test: web::test web::build
     cargo test --locked
 
 # Run tests when a file they depend on changed since the merge base
@@ -31,16 +34,29 @@ test-affected base="origin/main":
     if git rev-parse --verify --quiet --end-of-options "$candidate^{commit}" >/dev/null; then
         base=$(git merge-base -- "$candidate" HEAD)
         files=$(git diff --name-only "$base" --; git ls-files --others --exclude-standard)
-        if ! grep -qvE '^(README\.md|AGENTS\.md|LICENSE|\.gitignore|\.cleanup|docs/.*|scripts/.*|)$' <<<"$files"; then
+        files=$(grep -vE '^(README\.md|AGENTS\.md|LICENSE|\.gitignore|\.cleanup|docs/.*|scripts/.*|)$' <<<"$files" || :)
+        if [[ -z $files ]]; then
             echo 'No agent-runway test inputs changed.'
             exit 0
         fi
+        # The Rust tests read only the page's HTML and the presence of its assets.
+        if ! grep -qvE '^web/' <<<"$files"; then
+            echo 'Selected the dashboard page: only web inputs changed.'
+            just web test
+            exit 0
+        fi
+        if ! grep -qE '^(web/|justfile$)' <<<"$files"; then
+            echo 'Selected the Rust package: no web input changed.'
+            just web build
+            cargo test --locked
+            exit 0
+        fi
     fi
-    echo 'Selected agent-runway: package or test inputs changed.'
+    echo 'Selected everything: both parts or shared inputs changed.'
     just test
 
-# Run the tests with line and function coverage gates
-coverage:
+# Run the Rust tests with line and function coverage gates
+coverage: web::build
     cargo llvm-cov --locked --ignore-filename-regex '(^|/)tests/' --fail-under-lines 90 --fail-under-functions 90
 
 fmt:
@@ -49,21 +65,21 @@ fmt:
 fmt-check:
     cargo fmt --all -- --check
 
-lint:
+lint: web::build
     cargo clippy --all-targets --locked -- -D warnings
 
 # Validate without modifying files
-check: fmt-check lint coverage
+check: web::check fmt-check lint coverage
 
 # Build the release binary into bin/
-build:
+build: web::build
     cargo build --release --locked
     mkdir -p bin
     rm -f bin/agent-runway
     cp target/release/agent-runway bin/
 
 # Retake the README screenshots from made-up data
-screenshots out="docs/screenshots":
+screenshots out="docs/screenshots": web::build
     cargo build --locked
     scripts/screenshots {{ quote(out) }}
 

@@ -1,2 +1,5 @@
 [clean]
 	path = target/
+	path = web/node_modules/
+	path = web/dist/
+	path = web/coverage/

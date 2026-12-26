@@ -1,0 +1,47 @@
+set dotenv-load := false
+
+[default]
+check: fmt-check lint typecheck unused test
+
+# Install locked dependencies and the browser the stories run in
+setup:
+    bun install --frozen-lockfile
+    bun run playwright install chromium
+
+# Build the page that the binary embeds
+build:
+    bun install --frozen-lockfile
+    bun scripts/build.ts
+
+fmt:
+    bun run --bun oxfmt --config oxfmt.config.ts .
+
+fmt-check:
+    bun run --bun oxfmt --config oxfmt.config.ts --check .
+
+lint:
+    bun run --bun oxlint --config oxlint.config.ts --deny-warnings .
+
+fix:
+    bun run --bun oxlint --config oxlint.config.ts --fix .
+    just fmt
+
+typecheck:
+    bun run tsc --noEmit
+
+unused:
+    bun run --bun ts-unused check tsconfig.json
+
+test: test-unit test-stories
+
+# Test the code outside components, with a 90% coverage gate
+test-unit *args:
+    bun test --coverage {{ args }}
+
+# Run every story in Chromium, with a 90% coverage gate over the components
+test-stories:
+    mkdir -p coverage
+    bun scripts/test-stories.ts
+
+storybook:
+    bun run storybook dev --port 6006

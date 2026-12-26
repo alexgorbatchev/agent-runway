@@ -29,8 +29,8 @@ use tokio::{
     signal::unix::{SignalKind, signal},
 };
 
-const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; \
-    connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; \
+    img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(3);
 
 pub struct Settings {
@@ -165,12 +165,16 @@ async fn poll(app: &App, collector: &Collector, interval: Duration) -> Result<()
 
 fn router(app: Arc<App>) -> Router {
     Router::new()
-        .route("/", get(dashboard))
-        .route("/app.css", get(|| async { asset("text/css", page::CSS) }))
+        .route("/", get(|| async { Html(page::HTML) }))
         .route(
-            "/app.js",
+            "/assets/app.css",
+            get(|| async { asset("text/css", page::CSS) }),
+        )
+        .route(
+            "/assets/app.js",
             get(|| async { asset("text/javascript", page::JS) }),
         )
+        .route("/dashboard.json", get(dashboard))
         .route("/health", get(|| async { Json(json!({"status": "ok"})) }))
         .route("/api/v1/usage", get(usage))
         .route("/api/v1/usage/{provider}", get(provider_usage))
@@ -217,12 +221,12 @@ fn host_allowed(host: &str, allowed: &[String]) -> bool {
         || allowed.iter().any(|host| host.eq_ignore_ascii_case(name))
 }
 
-async fn dashboard(State(app): State<Arc<App>>) -> Result<Html<String>, Failure> {
+/// The page's own data. Scripts should use `/api/v1/usage`, whose shape is stable.
+async fn dashboard(State(app): State<Arc<App>>) -> Result<Response, Failure> {
     let now = Utc::now().timestamp();
     let store = app.store();
     let report = report::build(&store, &PROVIDERS, now)?;
-    let charts = page::charts(&store, &report)?;
-    Ok(Html(page::render(&report, &charts).into_string()))
+    Ok(Json(page::build(&store, &report)?).into_response())
 }
 
 async fn usage(State(app): State<Arc<App>>) -> Result<Response, Failure> {

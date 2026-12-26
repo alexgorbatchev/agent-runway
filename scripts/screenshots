@@ -9,7 +9,7 @@ work=$(mktemp -d /tmp/agent-runway-XXXXXX)
 session=agent-runway-$$
 cleanup() {
     agent-browser --session "$session" close >/dev/null 2>&1 || :
-    [[ -z ${service:-} ]] || { kill "$service" 2>/dev/null; wait "$service" || :; }
+    [[ -z ${service:-} ]] || { kill "$service" 2>/dev/null || :; wait "$service" || :; }
     rm -rf "$work"
 }
 trap cleanup EXIT
@@ -65,11 +65,22 @@ url=$(sed -n 's/^Dashboard: //p' "$work/address")
 sleep 2
 
 browser() { agent-browser --session "$session" "$@" >/dev/null; }
+
+# shoot <width> <name>: photograph the whole page at a window width.
+# The window is made as tall as the page, because full-page captures sometimes leave the charts blank.
+shoot() {
+    browser set viewport "$1" 900 2
+    local height
+    height=$(agent-browser --session "$session" eval 'document.documentElement.scrollHeight')
+    browser set viewport "$1" "$height" 2
+    # Colors fade when the theme changes.
+    sleep 1
+    browser screenshot "$out/dashboard-$2.png"
+}
+
 browser open "$url"
 for theme in light dark; do
-    browser set viewport 1100 900 2
     browser set media "$theme"
-    browser screenshot --full "$out/dashboard-$theme.png"
+    shoot 1100 "$theme"
 done
-browser set viewport 390 844 2
-browser screenshot --full "$out/dashboard-phone.png"
+shoot 390 phone

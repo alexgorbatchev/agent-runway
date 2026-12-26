@@ -14,7 +14,7 @@ fn shows_when_each_provider_runs_out() {
     assert!(text.contains("60%"), "{text}");
     assert!(text.contains("1.2%/h"), "{text}");
     assert!(
-        text.contains("Claude: Lasts until reset (5-hour limit, 12% used by then)"),
+        text.contains("Claude: Lasts until reset (5-hour limit, 12% used at reset)"),
         "{text}"
     );
     assert!(

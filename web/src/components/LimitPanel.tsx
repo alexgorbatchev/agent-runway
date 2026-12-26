@@ -1,0 +1,66 @@
+import type { ReactElement } from "react";
+import {
+  DescriptionDetails,
+  DescriptionList,
+  DescriptionListItem,
+  DescriptionTerm,
+  Grid,
+  GridItem,
+  Heading,
+  Stack,
+  Text,
+} from "@alexgorbatchev/shadcn";
+import { formatMoment } from "../lib/dateUtils";
+import type { ILimit } from "../types";
+import { LimitChart } from "./LimitChart";
+import { StateLabel } from "./StateLabel";
+
+interface ILimitPanelProps {
+  limit: ILimit;
+}
+
+export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
+  const isInUse = limit.burn_rate !== null;
+  const facts = [
+    { term: "Used", details: limit.used },
+    { term: "Burn rate", details: limit.burn_rate },
+    { term: "Sustainable rate", details: limit.sustainable_rate },
+    { term: "Runs out", details: limit.runs_out_at && formatMoment(Date.parse(limit.runs_out_at)) },
+    { term: "Resets", details: limit.resets_at && formatMoment(Date.parse(limit.resets_at)) },
+  ].filter(({ details }) => details);
+  return (
+    <article aria-label={limit.name} data-testid="LimitPanel">
+      <Grid columns={{ base: 1, lg: 3 }} gap="section">
+        <Stack gap="control">
+          <Heading level={3} size="base">
+            {limit.name}
+          </Heading>
+          {isInUse ? (
+            <StateLabel state={limit.state}>{limit.outlook}</StateLabel>
+          ) : (
+            <Text size="sm" tone="muted">
+              {limit.outlook}
+            </Text>
+          )}
+          <DescriptionList orientation="horizontal">
+            {facts.map(({ term, details }) => (
+              <DescriptionListItem key={term}>
+                <DescriptionTerm>{term}</DescriptionTerm>
+                <DescriptionDetails>{details}</DescriptionDetails>
+              </DescriptionListItem>
+            ))}
+          </DescriptionList>
+        </Stack>
+        {limit.chart && (
+          <GridItem span={{ base: 1, lg: 2 }}>
+            <LimitChart
+              chart={limit.chart}
+              label={`${limit.name}: ${limit.used} used. ${limit.outlook}.`}
+              willRunOut={limit.runs_out_at !== null}
+            />
+          </GridItem>
+        )}
+      </Grid>
+    </article>
+  );
+}
