@@ -28,12 +28,14 @@ export function PaceMeter({ pace, used }: IPaceMeterProps): ReactElement {
           />
         </div>
         {pace.refill && (
-          <div className="flex items-center gap-1.5 text-muted-foreground">
-            <RotateCwIcon role="img" aria-label="At reset" size={14} />
-            <Text size="sm" tone="muted">
-              {pace.refill}
-            </Text>
-          </div>
+          <Text
+            size="sm"
+            tone="muted"
+            iconLine="text"
+            startEnhancer={<RotateCwIcon role="img" aria-label="At reset" size={14} />}
+          >
+            {pace.refill}
+          </Text>
         )}
         <div className="ms-auto">
           <Text size="sm" tone="muted">
