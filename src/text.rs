@@ -92,6 +92,19 @@ pub fn unused_at_reset(limit: &Limit) -> Option<String> {
         .map(percent)
 }
 
+/// What the next reset gives back and when, such as `+40% in 6d 8h`. Absent for a limit nobody is
+/// using, and when the reset is unknown or has passed.
+pub fn refill(limit: &Limit, now: DateTime<Utc>) -> Option<String> {
+    let at = limit
+        .resets_at
+        .filter(|at| *at > now && limit.used_percent > 0.0)?;
+    Some(format!(
+        "+{} {}",
+        percent(limit.used_percent),
+        until(at, now)
+    ))
+}
+
 /// How the use so far compares with even use, such as `11% ahead of pace`. Absent for a limit
 /// nobody is using, and for one whose window is not known.
 pub fn pace(limit: &Limit) -> Option<String> {
@@ -282,6 +295,18 @@ mod tests {
         limit.state = State::Lasts;
         limit.used_percent = 0.0;
         assert_eq!(unused_at_reset(&limit), None);
+    }
+
+    #[test]
+    fn refill_names_the_share_and_the_wait() {
+        let mut limit = limit(State::Lasts, Some(9_000));
+        assert_eq!(refill(&limit, time(0)).as_deref(), Some("+50% in 2h 30m"));
+        assert_eq!(refill(&limit, time(9_000)), None);
+        limit.used_percent = 0.0;
+        assert_eq!(refill(&limit, time(0)), None);
+        limit.used_percent = 50.0;
+        limit.resets_at = None;
+        assert_eq!(refill(&limit, time(0)), None);
     }
 
     #[test]

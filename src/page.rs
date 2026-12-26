@@ -64,6 +64,8 @@ pub struct Pace {
     pub used_percent: f64,
     /// Where the bar would end after even use since the last reset.
     pub even_percent: f64,
+    /// What the next reset gives back and when.
+    pub refill: Option<String>,
 }
 
 /// Points are Unix seconds and percent used.
@@ -131,6 +133,7 @@ fn row(store: &Store, provider: &str, limit: &Limit, now: DateTime<Utc>) -> Resu
                 label,
                 used_percent: limit.used_percent,
                 even_percent,
+                refill: text::refill(limit, now),
             }),
         burn_rate: in_use.then(|| text::rate(limit.burn_rate)),
         sustainable_rate: limit

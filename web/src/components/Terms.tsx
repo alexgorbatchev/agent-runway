@@ -30,6 +30,12 @@ export function Terms({ providers }: ITermsProps): ReactElement {
             </DescriptionDetails>
           </DescriptionListItem>
           <DescriptionListItem>
+            <DescriptionTerm tone="default">At reset</DescriptionTerm>
+            <DescriptionDetails>
+              The figure with a plus sign is the share of the limit that the next reset gives back.
+            </DescriptionDetails>
+          </DescriptionListItem>
+          <DescriptionListItem>
             <DescriptionTerm tone="default">Burn rate</DescriptionTerm>
             <DescriptionDetails>
               Share of the limit used per hour, averaged over the last day for weekly limits and the last hour for

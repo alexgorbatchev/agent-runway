@@ -164,6 +164,8 @@ fn serves_the_dashboard_and_the_endpoint() {
     let pace = &codex["limits"][0]["pace"];
     assert_eq!(pace["label"], "31% ahead of pace");
     assert_eq!(pace["used_percent"], 60.0);
+    let refill = pace["refill"].as_str().unwrap();
+    assert!(refill.starts_with("+60% in "), "{refill}");
     let chart = &codex["limits"][0]["chart"];
     assert_eq!(chart["points"][0][1], 60.0);
     assert_eq!(chart["projection"][1], 100.0);

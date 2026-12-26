@@ -42,6 +42,7 @@ export interface IPace {
   label: string;
   used_percent: number;
   even_percent: number;
+  refill: string | null;
 }
 
 export interface ILimitChart {
