@@ -18,6 +18,8 @@ export const Populated: Story = {
     await expect(await canvas.findByRole("region", { name: "Codex" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "Antigravity" })).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Chart legend" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "How to read the bars" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "View as JSON" })).toHaveAttribute("href", "/api/v1/usage");
     await userEvent.click(canvas.getByRole("button", { name: "Dark theme" }));
     await expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     await userEvent.click(canvas.getByRole("button", { name: "System theme" }));

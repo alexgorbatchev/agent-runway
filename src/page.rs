@@ -15,6 +15,7 @@ use serde::Serialize;
 pub const HTML: &str = include_str!("../web/dist/index.html");
 pub const CSS: &str = include_str!("../web/dist/assets/app.css");
 pub const JS: &str = include_str!("../web/dist/assets/app.js");
+pub const FAVICON: &str = include_str!("../web/dist/assets/favicon.svg");
 const MAX_POINTS: usize = 240;
 
 #[derive(Debug, Serialize)]

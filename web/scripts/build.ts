@@ -12,3 +12,4 @@ const result = await Bun.build({
 });
 if (!result.success) throw new AggregateError(result.logs, "The dashboard build failed");
 await Bun.write("dist/index.html", Bun.file("index.html"));
+await Bun.write("dist/assets/favicon.svg", Bun.file("favicon.svg"));

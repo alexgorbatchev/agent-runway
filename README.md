@@ -91,7 +91,7 @@ Checked just now
 
 # Dashboard and Endpoint
 
-`agent-runway service status` prints both addresses. The dashboard is at `http://127.0.0.1:7869` by default. It follows the light or dark setting of your system and also fits a phone. The bar of each limit shows the used share, a mark for the even pace, and what the next reset gives back, such as `+78% in 2d 6h`.
+`agent-runway service status` prints both addresses. The dashboard is at `http://127.0.0.1:7869` by default. It follows the light or dark setting of your system and also fits a phone. The bar of each limit shows the used share, a mark for the even pace, and what the next reset gives back, such as `+78% in 2d 6h`. "How to read the bars" at the end of the page explains each part.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.png">

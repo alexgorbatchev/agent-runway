@@ -11,6 +11,7 @@ import {
   Text,
 } from "@alexgorbatchev/shadcn";
 import { formatMoment } from "../lib/dateUtils";
+import { isInUse } from "../lib/limitUtils";
 import type { ILimit } from "../types";
 import { LimitChart } from "./LimitChart";
 import { PaceMeter } from "./PaceMeter";
@@ -21,7 +22,22 @@ interface ILimitPanelProps {
 }
 
 export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
-  const isInUse = limit.burn_rate !== null;
+  if (!isInUse(limit)) {
+    return (
+      <article aria-label={limit.name} data-testid="LimitPanel">
+        <Grid columns={{ base: 1, lg: 3 }} gap="section">
+          <Stack direction="horizontal" gap="control" justify="between" wrap>
+            <Text render={<h3 />} size="xs" tone="muted">
+              {limit.name}
+            </Text>
+            <Text size="xs" tone="muted">
+              {limit.outlook}
+            </Text>
+          </Stack>
+        </Grid>
+      </article>
+    );
+  }
   const facts = [
     { term: "Used", details: limit.pace ? null : limit.used },
     { term: "Burn rate", details: limit.burn_rate },
@@ -37,13 +53,7 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
           <Heading level={3} size="base">
             {limit.name}
           </Heading>
-          {isInUse ? (
-            <StateLabel state={limit.state}>{limit.outlook}</StateLabel>
-          ) : (
-            <Text size="sm" tone="muted">
-              {limit.outlook}
-            </Text>
-          )}
+          <StateLabel state={limit.state}>{limit.outlook}</StateLabel>
           {limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
           <DescriptionList orientation="horizontal">
             {facts.map(({ term, details }) => (

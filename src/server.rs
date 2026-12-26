@@ -193,6 +193,10 @@ fn router(app: Arc<App>) -> Router {
             "/assets/app.js",
             get(|| async { asset("text/javascript", page::JS) }),
         )
+        .route(
+            "/assets/favicon.svg",
+            get(|| async { asset("image/svg+xml", page::FAVICON) }),
+        )
         .route("/dashboard.json", get(dashboard))
         .route("/health", get(|| async { Json(json!({"status": "ok"})) }))
         .route("/api/v1/usage", get(usage))

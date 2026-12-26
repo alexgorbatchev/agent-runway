@@ -15,10 +15,13 @@ import {
   Separator,
   Stack,
 } from "@alexgorbatchev/shadcn";
+import { isInUse } from "../lib/limitUtils";
 import type { IProviderProps } from "../types";
 import { LimitPanel } from "./LimitPanel";
 
 export function ProviderCard({ provider }: IProviderProps): ReactElement {
+  const active = provider.limits.filter(isInUse);
+  const idle = provider.limits.filter((limit) => !isInUse(limit));
   return (
     <Card role="region" aria-label={provider.name} data-testid="ProviderCard">
       <CardHeader>
@@ -49,12 +52,20 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
               )}
             </Alert>
           )}
-          {provider.limits.map((limit, index) => (
+          {active.map((limit, index) => (
             <Stack key={limit.id} gap="panel">
               {index > 0 && <Separator />}
               <LimitPanel limit={limit} />
             </Stack>
           ))}
+          {active.length > 0 && idle.length > 0 && <Separator />}
+          {idle.length > 0 && (
+            <Stack gap="control">
+              {idle.map((limit) => (
+                <LimitPanel key={limit.id} limit={limit} />
+              ))}
+            </Stack>
+          )}
         </Stack>
       </CardContent>
     </Card>

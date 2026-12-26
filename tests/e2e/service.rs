@@ -151,6 +151,7 @@ fn serves_the_dashboard_and_the_endpoint() {
     for (path, kind) in [
         ("/assets/app.css", "text/css"),
         ("/assets/app.js", "text/javascript"),
+        ("/assets/favicon.svg", "image/svg+xml"),
     ] {
         assert!(page.contains(&format!("\"{path}\"")), "{page}");
         let (status, asset) = service.get(path, "localhost");

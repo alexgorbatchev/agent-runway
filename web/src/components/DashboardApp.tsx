@@ -1,6 +1,8 @@
 import { useSyncExternalStore, type ReactElement } from "react";
-import { Container, Grid, LoadState, PageHeader, Stack, ThemeToggle } from "@alexgorbatchev/shadcn";
+import { BracesIcon } from "lucide-react";
+import { ButtonLink, Container, Grid, LoadState, PageHeader, Stack, ThemeToggle } from "@alexgorbatchev/shadcn";
 import type { IDashboardStore } from "../types";
+import { BarGuide } from "./BarGuide";
 import { ChartKey } from "./ChartKey";
 import { ProviderCard } from "./ProviderCard";
 import { ProviderSummary } from "./ProviderSummary";
@@ -16,9 +18,22 @@ export function DashboardApp({ store }: IDashboardAppProps): ReactElement {
     <Container width="xl" padding="panel" data-testid="DashboardApp">
       <Stack gap="section">
         <PageHeader
-          title="Agent runway"
+          title="Agent Runway"
           description="When your coding agents run out of usage at the current burn rate"
-          actions={<ThemeToggle />}
+          actions={
+            <Stack direction="horizontal" gap="control" align="center">
+              <ButtonLink
+                variant="outline"
+                size="icon"
+                href="/api/v1/usage"
+                aria-label="View as JSON"
+                title="View as JSON"
+              >
+                <BracesIcon aria-hidden="true" />
+              </ButtonLink>
+              <ThemeToggle spacing={0} />
+            </Stack>
+          }
         />
         <LoadState
           state={{ ...snapshot, refetch: store.refetch }}
@@ -36,11 +51,12 @@ export function DashboardApp({ store }: IDashboardAppProps): ReactElement {
                   <ProviderSummary key={provider.id} provider={provider} />
                 ))}
               </Grid>
-              {providers.some(({ limits }) => limits.some(({ chart }) => chart)) && <ChartKey />}
               {providers.map((provider) => (
                 <ProviderCard key={provider.id} provider={provider} />
               ))}
-              <Terms providers={providers} />
+              {providers.some(({ limits }) => limits.some(({ pace }) => pace)) && <BarGuide />}
+              {providers.some(({ limits }) => limits.some(({ chart }) => chart)) && <ChartKey />}
+              <Terms />
             </Stack>
           )}
         </LoadState>

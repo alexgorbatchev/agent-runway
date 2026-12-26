@@ -8,7 +8,6 @@ const ENTRIES = [
   { name: "Latest reading", mark: `${DOT} bg-chart-1` },
   { name: "Projected at the current burn rate", mark: `${LINE} border-t-2 border-dotted border-chart-1` },
   { name: "Expected to run out", mark: `${DOT} bg-destructive` },
-  { name: "Even pace since the last reset", mark: "h-3 border-l-2 border-foreground" },
   { name: "Limit, 100%", mark: `${LINE} border-t border-dashed border-muted-foreground` },
 ];
 

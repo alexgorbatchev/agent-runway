@@ -35,7 +35,7 @@ export const Unused: Story = {
   args: { limit: fixture_unused },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Not being used")).toBeVisible();
-    await expect(canvas.getByText("0%")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Fable weekly limit", level: 3 })).toBeVisible();
     await expect(canvas.queryByRole("meter")).toBeNull();
     await expect(canvas.queryByText("Burn rate")).toBeNull();
     await expect(canvas.queryByRole("group")).toBeNull();
