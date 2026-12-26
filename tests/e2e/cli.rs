@@ -29,6 +29,12 @@ fn shows_when_each_provider_runs_out() {
     assert_eq!(codex["runs_out_at"], codex["limits"][0]["runs_out_at"]);
     assert_eq!(codex["limits"][0]["state"], "runs_out");
     assert_eq!(codex["limits"][0]["projected_unused_percent_at_reset"], 0.0);
+    // Even use would have reached two sevenths by now.
+    let value = |key: &str| codex["limits"][0][key].as_f64().unwrap();
+    let (even, difference) = (value("even_pace_percent"), value("pace_difference_percent"));
+    assert!((even - 200.0 / 7.0).abs() < 0.1, "{even}");
+    assert!((difference - (60.0 - even)).abs() < 0.01, "{difference}");
+    assert!(text.contains("31% ahead"), "{text}");
     assert_eq!(
         report["providers"][2]["error"]["code"],
         "provider_not_found"
@@ -40,9 +46,10 @@ fn shows_when_each_provider_runs_out() {
         "{lines}"
     );
     assert!(
-        lines.contains("limit:codex-weekly state:runs_out used_percent:60"),
+        lines.contains("limit:codex-weekly state:runs_out used_percent:60 even_pace_percent:28.5"),
         "{lines}"
     );
+    assert!(lines.contains(" pace_difference_percent:31.4"), "{lines}");
     assert!(!lines.contains("claude"), "{lines}");
     let missing = ok(&world.agent(&["usage", "show", "antigravity"]));
     assert!(missing.contains("status:error"), "{missing}");

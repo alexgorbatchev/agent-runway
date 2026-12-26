@@ -92,6 +92,30 @@ pub fn unused_at_reset(limit: &Limit) -> Option<String> {
         .map(percent)
 }
 
+/// How the use so far compares with even use, such as `11% ahead of pace`. Absent for a limit
+/// nobody is using, and for one whose window is not known.
+pub fn pace(limit: &Limit) -> Option<String> {
+    pace_with(limit, "ahead of pace", "under pace")
+}
+
+/// The same for a table column, such as `11% ahead`.
+pub fn short_pace(limit: &Limit) -> Option<String> {
+    pace_with(limit, "ahead", "under")
+}
+
+fn pace_with(limit: &Limit, ahead: &str, under: &str) -> Option<String> {
+    let difference = limit
+        .pace_difference_percent
+        .filter(|_| limit.used_percent > 0.0)?;
+    // Providers round to whole percents, so a smaller difference says nothing.
+    Some(if difference.abs() < 1.0 {
+        "On pace".into()
+    } else {
+        let side = if difference > 0.0 { ahead } else { under };
+        format!("{:.0}% {side}", difference.abs())
+    })
+}
+
 /// The answer for a whole provider: what happens first, and to which limit.
 #[derive(Debug, Eq, PartialEq)]
 pub struct Headline {
@@ -226,6 +250,8 @@ mod tests {
             burn_rate_hours: 24.0,
             average_burn_rate: None,
             sustainable_burn_rate: None,
+            even_pace_percent: None,
+            pace_difference_percent: None,
             projected_percent_at_reset: None,
             projected_unused_percent_at_reset: None,
         }
@@ -256,6 +282,25 @@ mod tests {
         limit.state = State::Lasts;
         limit.used_percent = 0.0;
         assert_eq!(unused_at_reset(&limit), None);
+    }
+
+    #[test]
+    fn pace_names_the_side_and_the_distance() {
+        let mut limit = limit(State::Lasts, Some(9_000));
+        assert_eq!(pace(&limit), None);
+        for (difference, long, short) in [
+            (11.4, "11% ahead of pace", "11% ahead"),
+            (1.0, "1% ahead of pace", "1% ahead"),
+            (0.9, "On pace", "On pace"),
+            (-0.9, "On pace", "On pace"),
+            (-14.6, "15% under pace", "15% under"),
+        ] {
+            limit.pace_difference_percent = Some(difference);
+            assert_eq!(pace(&limit).as_deref(), Some(long));
+            assert_eq!(short_pace(&limit).as_deref(), Some(short));
+        }
+        limit.used_percent = 0.0;
+        assert_eq!(pace(&limit), None);
     }
 
     #[test]

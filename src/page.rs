@@ -46,6 +46,7 @@ pub struct Row {
     pub state: State,
     pub outlook: String,
     pub used: String,
+    pub pace: Option<Pace>,
     /// The figures below are absent for a limit nobody is using.
     pub burn_rate: Option<String>,
     pub sustainable_rate: Option<String>,
@@ -54,6 +55,15 @@ pub struct Row {
     pub runs_out_at: Option<DateTime<Utc>>,
     pub resets_at: Option<DateTime<Utc>>,
     pub chart: Option<Chart>,
+}
+
+/// The bar of a limit in use whose window is known.
+#[derive(Debug, Serialize)]
+pub struct Pace {
+    pub label: String,
+    pub used_percent: f64,
+    /// Where the bar would end after even use since the last reset.
+    pub even_percent: f64,
 }
 
 /// Points are Unix seconds and percent used.
@@ -115,6 +125,13 @@ fn row(store: &Store, provider: &str, limit: &Limit, now: DateTime<Utc>) -> Resu
         state: limit.state,
         outlook: text::outlook(limit, now),
         used: text::percent(limit.used_percent),
+        pace: text::pace(limit)
+            .zip(limit.even_pace_percent)
+            .map(|(label, even_percent)| Pace {
+                label,
+                used_percent: limit.used_percent,
+                even_percent,
+            }),
         burn_rate: in_use.then(|| text::rate(limit.burn_rate)),
         sustainable_rate: limit
             .sustainable_burn_rate

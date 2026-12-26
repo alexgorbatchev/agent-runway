@@ -65,6 +65,7 @@ fn human_usage(out: &mut dyn Write, provider: &ProviderReport, now: DateTime<Utc
     let mut table = table(&[
         "Limit",
         "Used",
+        "Pace",
         "Burn rate",
         "Sustainable",
         "Runs out",
@@ -75,6 +76,7 @@ fn human_usage(out: &mut dyn Write, provider: &ProviderReport, now: DateTime<Utc
         table.add_row([
             limit.name.clone(),
             text::percent(limit.used_percent),
+            text::short_pace(limit).unwrap_or_else(|| "-".into()),
             text::rate(limit.burn_rate),
             limit
                 .sustainable_burn_rate
@@ -120,10 +122,12 @@ fn agent_usage(out: &mut dyn Write, provider: &ProviderReport) -> Result<()> {
     for limit in &provider.limits {
         writeln!(
             out,
-            "limit:{} state:{} used_percent:{} burn_rate_percent_per_hour:{} sustainable_percent_per_hour:{} runs_out_at:{} resets_at:{} projected_percent_at_reset:{} projected_unused_percent_at_reset:{}",
+            "limit:{} state:{} used_percent:{} even_pace_percent:{} pace_difference_percent:{} burn_rate_percent_per_hour:{} sustainable_percent_per_hour:{} runs_out_at:{} resets_at:{} projected_percent_at_reset:{} projected_unused_percent_at_reset:{}",
             limit.id,
             serde_json::to_value(limit.state)?.as_str().unwrap_or("-"),
             limit.used_percent,
+            number(limit.even_pace_percent),
+            number(limit.pace_difference_percent),
             number(limit.burn_rate),
             number(limit.sustainable_burn_rate),
             utc(limit.runs_out_at),

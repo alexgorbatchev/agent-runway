@@ -161,6 +161,9 @@ fn serves_the_dashboard_and_the_endpoint() {
     let codex = &dashboard["providers"][0];
     let headline = codex["headline"].as_str().unwrap();
     assert!(headline.starts_with("Runs out in 1d"), "{headline}");
+    let pace = &codex["limits"][0]["pace"];
+    assert_eq!(pace["label"], "31% ahead of pace");
+    assert_eq!(pace["used_percent"], 60.0);
     let chart = &codex["limits"][0]["chart"];
     assert_eq!(chart["points"][0][1], 60.0);
     assert_eq!(chart["projection"][1], 100.0);

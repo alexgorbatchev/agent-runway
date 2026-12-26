@@ -86,5 +86,5 @@ for theme in light dark; do
     shoot 390 "phone-$theme"
 done
 
-termctrl save --format png --cols 116 --rows 26 --hide-cursor --out "$out/terminal.png" -- \
+termctrl save --format png --cols 126 --rows 26 --hide-cursor --out "$out/terminal.png" -- \
     env AGENT=0 "${runway[0]}" usage show --state-dir "$state" "${runway[@]:1}" >/dev/null

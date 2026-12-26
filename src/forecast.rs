@@ -45,6 +45,8 @@ pub struct Forecast {
     pub average_rate: Option<f64>,
     /// The rate that would use up exactly what is left by the reset.
     pub sustainable_rate: Option<f64>,
+    /// Use at the last reading if the limit were used evenly from the window's start to its reset.
+    pub even_use: Option<f64>,
     pub runs_out_at: Option<i64>,
     /// Expected use at the reset. Above 1 when demand exceeds the limit.
     pub used_at_reset: Option<f64>,
@@ -126,6 +128,7 @@ pub fn forecast(samples: &[Sample], window: Option<i64>, now: i64) -> Option<For
         burn_rate: rate_since(recent),
         average_rate: started.and_then(rate_since),
         sustainable_rate: None,
+        even_use: None,
         runs_out_at: None,
         used_at_reset: None,
     };
@@ -138,6 +141,9 @@ pub fn forecast(samples: &[Sample], window: Option<i64>, now: i64) -> Option<For
         .reset_at
         .map(|reset| (reset - last.at) as f64 / HOUR as f64);
     result.sustainable_rate = hours_to_reset.map(|hours| left / hours);
+    result.even_use = started
+        .zip(last.reset_at)
+        .map(|(start, reset)| (last.at - start) as f64 / (reset - start) as f64);
     if last.used >= FULL {
         result.state = State::Exhausted;
         result.used_at_reset = last.reset_at.map(|_| last.used);
@@ -241,6 +247,7 @@ mod tests {
         close(result.average_rate, 0.0125);
         close(result.sustainable_rate, 0.4 / 120.0);
         close(result.used_at_reset, 0.6 + 0.0125 * 120.0);
+        close(result.even_use, 2.0 / 7.0);
         assert_eq!(result.state, State::RunsOut);
         assert_eq!(result.runs_out_at, Some(NOW + 32 * HOUR));
         assert_eq!(result.window_started_at, Some(NOW - 2 * DAY));
@@ -333,6 +340,7 @@ mod tests {
         assert_eq!(result.state, State::RunsOut);
         assert_eq!(result.runs_out_at, Some(NOW + 30 * HOUR));
         assert_eq!(result.sustainable_rate, None);
+        assert_eq!(result.even_use, None);
         assert_eq!(result.used_at_reset, None);
     }
 
@@ -343,10 +351,16 @@ mod tests {
         assert_eq!(full.state, State::Exhausted);
         assert_eq!(full.runs_out_at, None);
         close(full.sustainable_rate, 0.0);
+        close(full.even_use, 0.8);
 
         let outdated = forecast(&[sample(NOW, 1.0, reset)], Some(5 * HOUR), reset).unwrap();
         assert_eq!(outdated.state, State::Unknown);
         assert_eq!(outdated.used_at_reset, None);
+        assert_eq!(outdated.even_use, None);
+
+        // Even use belongs to the reading, not to the present.
+        let old = forecast(&[sample(NOW, 0.5, reset)], Some(5 * HOUR), NOW + HOUR / 2).unwrap();
+        close(old.even_use, 0.8);
 
         let overdue = forecast(&[sample(NOW, 0.9, NOW + DAY)], Some(WEEK), NOW + 20 * HOUR);
         assert_eq!(overdue.unwrap().state, State::Unknown);

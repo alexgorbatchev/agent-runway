@@ -63,6 +63,10 @@ pub struct Limit {
     pub burn_rate_hours: f64,
     pub average_burn_rate: Option<f64>,
     pub sustainable_burn_rate: Option<f64>,
+    /// What even use since the window started would have reached by the last reading.
+    pub even_pace_percent: Option<f64>,
+    /// Percentage points used beyond the even pace. Negative when less is used.
+    pub pace_difference_percent: Option<f64>,
     pub projected_percent_at_reset: Option<f64>,
     /// What the reset will discard at the current burn rate. Zero when the limit runs out first.
     pub projected_unused_percent_at_reset: Option<f64>,
@@ -150,6 +154,7 @@ fn limit(bucket: &UsageBucket, samples: &[Sample], now: i64) -> Option<Limit> {
         burn_rate,
         average_rate,
         sustainable_rate,
+        even_use,
         runs_out_at,
         used_at_reset,
     } = forecast::forecast(samples, window, now)?;
@@ -167,6 +172,8 @@ fn limit(bucket: &UsageBucket, samples: &[Sample], now: i64) -> Option<Limit> {
         burn_rate_hours: forecast::lookback_seconds(window) as f64 / 3_600.0,
         average_burn_rate: average_rate.map(percent),
         sustainable_burn_rate: sustainable_rate.map(percent),
+        even_pace_percent: even_use.map(percent),
+        pace_difference_percent: even_use.map(|even| percent(last.used - even)),
         projected_percent_at_reset: used_at_reset.map(percent),
         projected_unused_percent_at_reset: used_at_reset.map(|used| percent((1.0 - used).max(0.0))),
     })

@@ -13,6 +13,7 @@ import {
 import { formatMoment } from "../lib/dateUtils";
 import type { ILimit } from "../types";
 import { LimitChart } from "./LimitChart";
+import { PaceMeter } from "./PaceMeter";
 import { StateLabel } from "./StateLabel";
 
 interface ILimitPanelProps {
@@ -22,7 +23,7 @@ interface ILimitPanelProps {
 export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
   const isInUse = limit.burn_rate !== null;
   const facts = [
-    { term: "Used", details: limit.used },
+    { term: "Used", details: limit.pace ? null : limit.used },
     { term: "Burn rate", details: limit.burn_rate },
     { term: "Sustainable rate", details: limit.sustainable_rate },
     { term: "Unused at reset", details: limit.unused_at_reset },
@@ -43,6 +44,7 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
               {limit.outlook}
             </Text>
           )}
+          {limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
           <DescriptionList orientation="horizontal">
             {facts.map(({ term, details }) => (
               <DescriptionListItem key={term}>

@@ -28,12 +28,20 @@ export interface ILimit {
   state: State;
   outlook: string;
   used: string;
+  pace: IPace | null;
   burn_rate: string | null;
   sustainable_rate: string | null;
   unused_at_reset: string | null;
   runs_out_at: string | null;
   resets_at: string | null;
   chart: ILimitChart | null;
+}
+
+/** Percent of the limit: used so far, and what even use since the last reset would have reached. */
+export interface IPace {
+  label: string;
+  used_percent: number;
+  even_percent: number;
 }
 
 export interface ILimitChart {

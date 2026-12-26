@@ -23,6 +23,13 @@ export function Terms({ providers }: ITermsProps): ReactElement {
       <Stack gap="control">
         <DescriptionList orientation="aligned">
           <DescriptionListItem>
+            <DescriptionTerm tone="default">Pace</DescriptionTerm>
+            <DescriptionDetails>
+              Share of the limit used beyond or below even use since the last reset. The mark on the bar shows where
+              even use would be.
+            </DescriptionDetails>
+          </DescriptionListItem>
+          <DescriptionListItem>
             <DescriptionTerm tone="default">Burn rate</DescriptionTerm>
             <DescriptionDetails>
               Share of the limit used per hour, averaged over the last day for weekly limits and the last hour for

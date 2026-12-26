@@ -11,7 +11,7 @@ type Story = StoryObj<typeof ChartKey>;
 const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("list", { name: "Chart legend" })).toBeVisible();
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(7);
   },
 };
 

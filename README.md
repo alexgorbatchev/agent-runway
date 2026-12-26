@@ -14,7 +14,8 @@ The same figures in a terminal:
 - **Shows limits:** Reports the used share and reset time of every limit, including five-hour, weekly and per-model limits.
 - **Measures the burn rate:** Works out how much of a limit you use per hour from recorded readings.
 - **Predicts the end:** Gives the time a limit runs out, or how much of it will be left unused at its reset.
-- **Suggests a pace:** Shows the sustainable rate that would last exactly until the reset.
+- **Compares your pace:** Shows how far your use is ahead of or under an even pace since the last reset.
+- **Suggests a rate:** Shows the sustainable rate that would last exactly until the reset.
 - **Answers scripts and agents:** Provides the same figures as JSON, over HTTP, and in a compact form with `AGENT=1`.
 
 # How It Works
@@ -71,20 +72,20 @@ Sample Output:
 
 ```text
 Codex: Runs out in 1d 8h (Weekly limit, resets in 2d 5h)
-┌──────────────┬──────┬───────────┬─────────────┬──────────────────────────────┬───────────────────┐
-│ Limit        ┆ Used ┆ Burn rate ┆ Sustainable ┆ Runs out                     ┆ Resets            │
-╞══════════════╪══════╪═══════════╪═════════════╪══════════════════════════════╪═══════════════════╡
-│ Weekly limit ┆ 78%  ┆ 0.7%/h    ┆ 0.4%/h      ┆ in 1d 8h (Sun 27 Dec, 01:11) ┆ Sun 27 Dec, 23:01 │
-└──────────────┴──────┴───────────┴─────────────┴──────────────────────────────┴───────────────────┘
+┌──────────────┬──────┬───────────┬───────────┬─────────────┬──────────────────────────────┬───────────────────┐
+│ Limit        ┆ Used ┆ Pace      ┆ Burn rate ┆ Sustainable ┆ Runs out                     ┆ Resets            │
+╞══════════════╪══════╪═══════════╪═══════════╪═════════════╪══════════════════════════════╪═══════════════════╡
+│ Weekly limit ┆ 78%  ┆ 10% ahead ┆ 0.7%/h    ┆ 0.4%/h      ┆ in 1d 8h (Sun 27 Dec, 01:11) ┆ Sun 27 Dec, 23:01 │
+└──────────────┴──────┴───────────┴───────────┴─────────────┴──────────────────────────────┴───────────────────┘
 Checked just now
 
 Claude: Lasts until reset (Weekly limit, 27% unused at reset)
-┌──────────────┬──────┬───────────┬─────────────┬────────────────────────────┬───────────────────┐
-│ Limit        ┆ Used ┆ Burn rate ┆ Sustainable ┆ Runs out                   ┆ Resets            │
-╞══════════════╪══════╪═══════════╪═════════════╪════════════════════════════╪═══════════════════╡
-│ 5-hour limit ┆ 46%  ┆ 13%/h     ┆ 34%/h       ┆ Lasts, 33% unused at reset ┆ Fri 25 Dec, 18:36 │
-│ Weekly limit ┆ 41%  ┆ 0.4%/h    ┆ 0.8%/h      ┆ Lasts, 27% unused at reset ┆ Mon 28 Dec, 19:01 │
-└──────────────┴──────┴───────────┴─────────────┴────────────────────────────┴───────────────────┘
+┌──────────────┬──────┬───────────┬───────────┬─────────────┬────────────────────────────┬───────────────────┐
+│ Limit        ┆ Used ┆ Pace      ┆ Burn rate ┆ Sustainable ┆ Runs out                   ┆ Resets            │
+╞══════════════╪══════╪═══════════╪═══════════╪═════════════╪════════════════════════════╪═══════════════════╡
+│ 5-hour limit ┆ 46%  ┆ 22% under ┆ 13%/h     ┆ 34%/h       ┆ Lasts, 33% unused at reset ┆ Fri 25 Dec, 18:36 │
+│ Weekly limit ┆ 41%  ┆ 15% under ┆ 0.4%/h    ┆ 0.8%/h      ┆ Lasts, 27% unused at reset ┆ Mon 28 Dec, 19:01 │
+└──────────────┴──────┴───────────┴───────────┴─────────────┴────────────────────────────┴───────────────────┘
 Checked just now
 ```
 
@@ -104,7 +105,7 @@ Checked just now
 | `GET /api/v1/usage/<provider>/history?since=7d` | Recorded readings; the last 24 hours without `since` |
 | `GET /health` | `{"status":"ok"}` while the service runs |
 
-Times are UTC. `runs_out_at` is `null` when the limit lasts until its reset, and `projected_unused_percent_at_reset` is the share left over then. `state` is `runs_out`, `lasts`, `exhausted`, or `unknown` when there are too few readings.
+Times are UTC. `runs_out_at` is `null` when the limit lasts until its reset, and `projected_unused_percent_at_reset` is the share left over then. `even_pace_percent` is what even use since the window started would have reached by the last reading, and `pace_difference_percent` is how many percentage points your use is above it, or below it when negative. `state` is `runs_out`, `lasts`, `exhausted`, or `unknown` when there are too few readings.
 
 To open the dashboard from another device, put a reverse proxy that handles sign-in in front of it and pass the proxy's host name with `--allow-host`.
 

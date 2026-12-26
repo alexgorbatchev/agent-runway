@@ -13,6 +13,8 @@ export const RunningOut: Story = {
   args: { limit: fixture_runningOut },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Runs out in 1d 8h")).toBeVisible();
+    await expect(canvas.getByRole("meter", { name: "Used" })).toHaveAttribute("aria-valuenow", "79");
+    await expect(canvas.getByText("8% ahead of pace")).toBeVisible();
     await expect(canvas.getByText("Sustainable rate")).toBeVisible();
     await expect(canvas.getByText("0.4%/h")).toBeVisible();
     await expect(canvas.queryByText("Unused at reset")).toBeNull();
@@ -33,6 +35,8 @@ export const Unused: Story = {
   args: { limit: fixture_unused },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Not being used")).toBeVisible();
+    await expect(canvas.getByText("0%")).toBeVisible();
+    await expect(canvas.queryByRole("meter")).toBeNull();
     await expect(canvas.queryByText("Burn rate")).toBeNull();
     await expect(canvas.queryByRole("group")).toBeNull();
   },
