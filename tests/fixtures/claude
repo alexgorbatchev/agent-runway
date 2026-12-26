@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stand-in for `claude`: answers from claude.json beside this file, or is signed out without it.
+dir=$(dirname "$0")
+if [ "$1" = auth ]; then
+    if [ -f "$dir/claude.json" ]; then
+        echo '{"loggedIn":true,"authMethod":"claudeai","subscriptionType":"max"}'
+    else
+        echo '{"loggedIn":false}'
+    fi
+    exit
+fi
+while IFS= read -r line; do
+    case $line in
+        *'"usage-1"'*)
+            printf '{"type":"control_response","response":{"subtype":"success","request_id":"usage-1","response":{"subscription_type":"max","rate_limits_available":true,"rate_limits":%s}}}\n' "$(cat "$dir/claude.json")"
+            ;;
+    esac
+done

@@ -1,0 +1,40 @@
+[package]
+name = "agent-runway"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Forecast when Codex, Claude Code and Antigravity usage limits run out"
+repository = "https://github.com/alexgorbatchev/agent-runway"
+
+[dependencies]
+agent-auth-cli = { git = "https://github.com/alexgorbatchev/agent-auth-cli.git", rev = "dad1b4c4c10f7baf2abef6c2a96906cde067f3d2", default-features = false }
+anyhow = "1.0.105"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
+chrono = { version = "0.4.46", default-features = false, features = ["std", "clock", "serde"] }
+clap = { version = "4.6.10", features = ["string", "env"] }
+cli-command-kit = { git = "https://github.com/alexgorbatchev/cli-command-kit-rust.git", rev = "775644e5995526d56377c695bb55904b4fafdc0b" }
+comfy-table = "8.0.1"
+dirs = "7.0.0"
+maud = "0.28.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt", "macros", "net", "signal", "sync", "time"] }
+
+[profile.dev]
+debug = "line-tables-only"
+incremental = true
+
+[profile.test]
+debug = "line-tables-only"
+incremental = true
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

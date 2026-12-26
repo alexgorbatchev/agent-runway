@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Photograph the dashboard with made-up providers and history. Never uses a real account.
+# Needs sqlite3 and agent-browser.
+set -euo pipefail
+export AGENT=0
+out=$(mkdir -p "$1" && cd "$1" && pwd)
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d /tmp/agent-runway-XXXXXX)
+session=agent-runway-$$
+cleanup() {
+    agent-browser --session "$session" close >/dev/null 2>&1 || :
+    [[ -z ${service:-} ]] || { kill "$service" 2>/dev/null; wait "$service" || :; }
+    rm -rf "$work"
+}
+trap cleanup EXIT
+
+now=$(date +%s)
+hour=3600
+day=$((24 * hour))
+iso() { date -u -r "$1" +%FT%TZ 2>/dev/null || date -u -d "@$1" +%FT%TZ; }
+codex_reset=$((now + 2 * day + 7 * hour))
+claude_short=$((now + 95 * 60))
+claude_week=$((now + 3 * day + 2 * hour))
+gemini_week=$((now + 4 * day))
+cp "$root"/tests/fixtures/{codex,claude,agy} "$work"
+cat >"$work/codex.json" <<JSON
+{"rateLimits":{"limitId":"codex","planType":"pro","primary":{"usedPercent":78,"windowDurationMins":10080,"resetsAt":$codex_reset}}}
+JSON
+cat >"$work/claude.json" <<JSON
+{"five_hour":{"utilization":46,"resets_at":"$(iso $claude_short)"},"seven_day":{"utilization":41,"resets_at":"$(iso $claude_week)"}}
+JSON
+cat >"$work/agy.json" <<JSON
+{"status":"SUCCESS","command":{"data":{"groups":[
+{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.876,"reset_time":"$(iso $gemini_week)"}]},
+{"name":"Claude and GPT models","buckets":[{"id":"3p-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":1.0}]}]}}}
+JSON
+
+state=$work/state
+runway=("$root/target/debug/agent-runway")
+for name in codex claude agy; do runway+=(--provider-bin "$name=$work/$name"); done
+"$root/target/debug/agent-runway" usage show --state-dir "$state" --refresh "${runway[@]:1}" >/dev/null
+
+# seed <provider> <limit> <used %> <reset> <window seconds> <tracked seconds> <share left idle>
+seed() {
+    sqlite3 "$state/history.sqlite" "
+        WITH RECURSIVE t(at) AS (SELECT $now - $6 UNION ALL SELECT at + 600 FROM t WHERE at + 600 < $now),
+        w(at, work) AS (SELECT at, sum(CASE WHEN (at / 3600) % 24 < 24 * $7 THEN 0 ELSE 1 + (at / 7200) % 3 END) OVER (ORDER BY at) FROM t),
+        s(first) AS (SELECT $3 * (1 - 1.0 * $6 / ($5 - ($4 - $now))) * 0.8)
+        INSERT OR REPLACE INTO samples
+        SELECT '$1', '$2', at, round(first + ($3 - first) * work / (SELECT max(work) FROM w)) / 100.0, $4 FROM w, s;"
+}
+seed codex codex-weekly 78 "$codex_reset" $((7 * day)) $((4 * day)) 0.35
+seed claude claude-weekly 41 "$claude_week" $((7 * day)) $((3 * day + 12 * hour)) 0.35
+seed claude claude-5h 46 "$claude_short" $((5 * hour)) $((3 * hour)) 0
+seed agy gemini-weekly 12.4 "$gemini_week" $((7 * day)) $((2 * day)) 0.35
+
+"$root/target/debug/agent-runway" service run --state-dir "$state" --listen 127.0.0.1:0 "${runway[@]:1}" >"$work/address" &
+service=$!
+for _ in {1..100}; do
+    ! grep -q Dashboard "$work/address" || break
+    sleep 0.1
+done
+url=$(sed -n 's/^Dashboard: //p' "$work/address")
+[[ -n $url ]] || { echo 'the service did not start' >&2; exit 1; }
+sleep 2
+
+browser() { agent-browser --session "$session" "$@" >/dev/null; }
+browser open "$url"
+for theme in light dark; do
+    browser set viewport 1100 900 2
+    browser set media "$theme"
+    browser screenshot --full "$out/dashboard-$theme.png"
+done
+browser set viewport 390 844 2
+browser screenshot --full "$out/dashboard-phone.png"
