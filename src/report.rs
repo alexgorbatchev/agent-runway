@@ -61,6 +61,8 @@ pub struct Limit {
     pub average_burn_rate: Option<f64>,
     pub sustainable_burn_rate: Option<f64>,
     pub projected_percent_at_reset: Option<f64>,
+    /// What the reset will discard at the current burn rate. Zero when the limit runs out first.
+    pub projected_unused_percent_at_reset: Option<f64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -162,6 +164,7 @@ fn limit(bucket: &UsageBucket, samples: &[Sample], now: i64) -> Option<Limit> {
         average_burn_rate: average_rate.map(percent),
         sustainable_burn_rate: sustainable_rate.map(percent),
         projected_percent_at_reset: used_at_reset.map(percent),
+        projected_unused_percent_at_reset: used_at_reset.map(|used| percent((1.0 - used).max(0.0))),
     })
 }
 

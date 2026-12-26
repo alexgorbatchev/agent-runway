@@ -33,6 +33,12 @@ export function Terms({ providers }: ITermsProps): ReactElement {
             <DescriptionTerm tone="default">Sustainable rate</DescriptionTerm>
             <DescriptionDetails>The burn rate that would use up the limit exactly at its reset.</DescriptionDetails>
           </DescriptionListItem>
+          <DescriptionListItem>
+            <DescriptionTerm tone="default">Unused at reset</DescriptionTerm>
+            <DescriptionDetails>
+              Share of the limit left over when it resets, if the burn rate stays the same.
+            </DescriptionDetails>
+          </DescriptionListItem>
         </DescriptionList>
         <Text tone="muted" size="sm">
           Limits as reported by {NAMES.format(providers.map(({ name }) => name))}.

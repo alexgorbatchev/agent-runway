@@ -25,6 +25,7 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
     { term: "Used", details: limit.used },
     { term: "Burn rate", details: limit.burn_rate },
     { term: "Sustainable rate", details: limit.sustainable_rate },
+    { term: "Unused at reset", details: limit.unused_at_reset },
     { term: "Runs out", details: limit.runs_out_at && formatMoment(Date.parse(limit.runs_out_at)) },
     { term: "Resets", details: limit.resets_at && formatMoment(Date.parse(limit.resets_at)) },
   ].filter(({ details }) => details);

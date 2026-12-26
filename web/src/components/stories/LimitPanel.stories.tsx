@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { LimitPanel } from "../LimitPanel";
-import { fixture_runningOut, fixture_unused } from "./fixtures";
+import { fixture_lasting, fixture_runningOut, fixture_unused } from "./fixtures";
 
 const meta: Meta<typeof LimitPanel> = { component: LimitPanel, title: "agent-runway-dashboard/components/LimitPanel" };
 
@@ -15,7 +15,17 @@ export const RunningOut: Story = {
     await expect(canvas.getByText("Runs out in 1d 8h")).toBeVisible();
     await expect(canvas.getByText("Sustainable rate")).toBeVisible();
     await expect(canvas.getByText("0.4%/h")).toBeVisible();
+    await expect(canvas.queryByText("Unused at reset")).toBeNull();
     await expect(canvas.getByRole("group", { name: "Weekly limit: 79% used. Runs out in 1d 8h." })).toBeVisible();
+  },
+};
+
+export const Lasting: Story = {
+  args: { limit: fixture_lasting },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Unused at reset")).toBeVisible();
+    await expect(canvas.getByText("12%")).toBeVisible();
+    await expect(canvas.queryByText("Runs out")).toBeNull();
   },
 };
 

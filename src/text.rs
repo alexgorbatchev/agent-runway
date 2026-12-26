@@ -83,6 +83,14 @@ pub fn outlook(limit: &Limit, now: DateTime<Utc>) -> String {
     }
 }
 
+/// The share of a limit in use that will be left over when it resets, unless it runs out first.
+pub fn unused_at_reset(limit: &Limit) -> Option<String> {
+    limit
+        .projected_unused_percent_at_reset
+        .filter(|_| limit.state == State::Lasts && limit.used_percent > 0.0)
+        .map(percent)
+}
+
 /// The answer for a whole provider: what happens first, and to which limit.
 #[derive(Debug, Eq, PartialEq)]
 pub struct Headline {
@@ -127,14 +135,10 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
         return Headline {
             state: State::Lasts,
             title: "Lasts until reset".into(),
-            detail: if limit.used_percent > 0.0 {
-                format!(
-                    "{}, {} used at reset",
-                    limit.name,
-                    percent(projected(&limit))
-                )
-            } else {
-                "No limit is being used".into()
+            detail: match unused_at_reset(limit) {
+                _ if limit.used_percent <= 0.0 => "No limit is being used".into(),
+                Some(unused) => format!("{}, {unused} unused at reset", limit.name),
+                None => limit.name.clone(),
             },
         };
     }
@@ -221,6 +225,7 @@ mod tests {
             average_burn_rate: None,
             sustainable_burn_rate: None,
             projected_percent_at_reset: None,
+            projected_unused_percent_at_reset: None,
         }
     }
 
@@ -239,6 +244,19 @@ mod tests {
     }
 
     #[test]
+    fn unused_share_is_shown_only_for_limits_in_use_that_last() {
+        let mut limit = limit(State::Lasts, Some(9_000));
+        assert_eq!(unused_at_reset(&limit), None);
+        limit.projected_unused_percent_at_reset = Some(24.7);
+        assert_eq!(unused_at_reset(&limit).as_deref(), Some("25%"));
+        limit.state = State::RunsOut;
+        assert_eq!(unused_at_reset(&limit), None);
+        limit.state = State::Lasts;
+        limit.used_percent = 0.0;
+        assert_eq!(unused_at_reset(&limit), None);
+    }
+
+    #[test]
     fn headlines_name_the_most_pressing_limit() {
         let mut provider = provider();
         let now = time(0);
@@ -254,7 +272,9 @@ mod tests {
         let mut busy = limit(State::Lasts, Some(9_000));
         busy.projected_percent_at_reset = Some(81.0);
         provider.limits.push(busy);
-        assert_eq!(headline(&provider, now).detail, "X, 81% used at reset");
+        assert_eq!(headline(&provider, now).detail, "X");
+        provider.limits[2].projected_unused_percent_at_reset = Some(19.0);
+        assert_eq!(headline(&provider, now).detail, "X, 19% unused at reset");
 
         provider.limits.push(limit(State::RunsOut, None));
         assert_eq!(headline(&provider, now).detail, "X");

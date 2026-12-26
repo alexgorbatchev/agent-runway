@@ -29,6 +29,7 @@ export interface ILimit {
   used: string;
   burn_rate: string | null;
   sustainable_rate: string | null;
+  unused_at_reset: string | null;
   runs_out_at: string | null;
   resets_at: string | null;
   chart: ILimitChart | null;

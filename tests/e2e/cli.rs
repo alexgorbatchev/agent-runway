@@ -14,7 +14,7 @@ fn shows_when_each_provider_runs_out() {
     assert!(text.contains("60%"), "{text}");
     assert!(text.contains("1.2%/h"), "{text}");
     assert!(
-        text.contains("Claude: Lasts until reset (5-hour limit, 12% used at reset)"),
+        text.contains("Claude: Lasts until reset (5-hour limit, 88% unused at reset)"),
         "{text}"
     );
     assert!(
@@ -28,6 +28,7 @@ fn shows_when_each_provider_runs_out() {
     assert_eq!(codex["first_to_run_out"], "codex-weekly");
     assert_eq!(codex["runs_out_at"], codex["limits"][0]["runs_out_at"]);
     assert_eq!(codex["limits"][0]["state"], "runs_out");
+    assert_eq!(codex["limits"][0]["projected_unused_percent_at_reset"], 0.0);
     assert_eq!(
         report["providers"][2]["error"]["code"],
         "provider_not_found"

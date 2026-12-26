@@ -95,9 +95,10 @@ fn human_usage(out: &mut dyn Write, provider: &ProviderReport, now: DateTime<Utc
 }
 
 fn runs_out(limit: &Limit, now: DateTime<Utc>) -> String {
-    match limit.runs_out_at {
-        Some(at) => format!("{} ({})", text::until(at, now), local(at)),
-        None => text::outlook(limit, now),
+    match (limit.runs_out_at, text::unused_at_reset(limit)) {
+        (Some(at), _) => format!("{} ({})", text::until(at, now), local(at)),
+        (None, Some(unused)) => format!("Lasts, {unused} unused at reset"),
+        (None, None) => text::outlook(limit, now),
     }
 }
 
@@ -119,7 +120,7 @@ fn agent_usage(out: &mut dyn Write, provider: &ProviderReport) -> Result<()> {
     for limit in &provider.limits {
         writeln!(
             out,
-            "limit:{} state:{} used_percent:{} burn_rate_percent_per_hour:{} sustainable_percent_per_hour:{} runs_out_at:{} resets_at:{} projected_percent_at_reset:{}",
+            "limit:{} state:{} used_percent:{} burn_rate_percent_per_hour:{} sustainable_percent_per_hour:{} runs_out_at:{} resets_at:{} projected_percent_at_reset:{} projected_unused_percent_at_reset:{}",
             limit.id,
             serde_json::to_value(limit.state)?.as_str().unwrap_or("-"),
             limit.used_percent,
@@ -128,6 +129,7 @@ fn agent_usage(out: &mut dyn Write, provider: &ProviderReport) -> Result<()> {
             utc(limit.runs_out_at),
             utc(limit.resets_at),
             number(limit.projected_percent_at_reset),
+            number(limit.projected_unused_percent_at_reset),
         )?;
     }
     Ok(())

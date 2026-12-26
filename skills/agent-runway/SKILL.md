@@ -4,7 +4,7 @@ description: Use when checking how much of a Codex, Claude or Antigravity (agy) 
 author: alexgorbatchev
 metadata:
   created_on: 2026-12-25 16:55
-  last_modified: 2026-12-25 16:55
+  last_modified: 2026-12-25 22:53
   status: current
 ---
 
@@ -21,6 +21,7 @@ Each `provider:` line carries `first_to_run_out` and `runs_out_at`: the limit th
 
 - `state`: `runs_out` before the reset at the current rate, `lasts` until the reset, `exhausted` now, or `unknown` without enough readings.
 - `used_percent`, `resets_at` (UTC) and `projected_percent_at_reset`, which exceeds 100 when demand exceeds the limit.
+- `projected_unused_percent_at_reset`: the share the reset discards at the current rate, `0` when the limit runs out first. Use it to say how much room there is to use more.
 - `burn_rate_percent_per_hour`: consumption averaged over the last day for a weekly limit and the last hour for a five-hour limit. Before that much history exists, the average since the window started fills the gap.
 - `sustainable_percent_per_hour`: the rate that would use up the rest exactly at the reset. Compare it with the burn rate to say how much to slow down.
 

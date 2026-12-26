@@ -18,6 +18,7 @@ export const fixture_runningOut: ILimit = {
   used: "79%",
   burn_rate: "0.7%/h",
   sustainable_rate: "0.4%/h",
+  unused_at_reset: null,
   runs_out_at: new Date((NOW + 32 * HOUR) * 1_000).toISOString(),
   resets_at: new Date((NOW + 2 * DAY) * 1_000).toISOString(),
   chart: {
@@ -26,6 +27,14 @@ export const fixture_runningOut: ILimit = {
     points: fixture_points,
     projection: [NOW + 32 * HOUR, 100],
   },
+};
+
+export const fixture_lasting: ILimit = {
+  ...fixture_runningOut,
+  state: "lasts",
+  outlook: "Lasts until reset",
+  unused_at_reset: "12%",
+  runs_out_at: null,
 };
 
 export const fixture_firstReading: ILimitChart = {
@@ -43,6 +52,7 @@ export const fixture_unused: ILimit = {
   used: "0%",
   burn_rate: null,
   sustainable_rate: null,
+  unused_at_reset: null,
   runs_out_at: null,
   resets_at: null,
   chart: null,

@@ -47,6 +47,8 @@ pub struct Row {
     /// The figures below are absent for a limit nobody is using.
     pub burn_rate: Option<String>,
     pub sustainable_rate: Option<String>,
+    /// The share left over at the reset, for a limit that lasts.
+    pub unused_at_reset: Option<String>,
     pub runs_out_at: Option<DateTime<Utc>>,
     pub resets_at: Option<DateTime<Utc>>,
     pub chart: Option<Chart>,
@@ -115,6 +117,7 @@ fn row(store: &Store, provider: &str, limit: &Limit, now: DateTime<Utc>) -> Resu
             .sustainable_burn_rate
             .filter(|_| in_use)
             .map(|rate| text::rate(Some(rate))),
+        unused_at_reset: text::unused_at_reset(limit),
         runs_out_at: limit.runs_out_at,
         resets_at: limit.resets_at.filter(|_| in_use),
         chart: if in_use {
