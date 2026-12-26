@@ -134,7 +134,7 @@ fn reads_antigravity_from_a_named_executable() {
             "name": "Gemini Models",
             "buckets": [{
                 "id": "gemini-weekly", "name": "Weekly Limit Remaining", "window": "weekly",
-                "remaining_fraction": 0.0, "reset_time": rfc3339(now() + 2 * HOUR + 60),
+                "remaining_fraction": 0.0, "reset_time": rfc3339(now() + 2 * HOUR + 30),
             }],
         }]}}}),
     );
