@@ -2,8 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
-  <img alt="Dashboard with one chart per usage limit and a projection of when it runs out" src="docs/screenshots/dashboard-light.png">
+  <img alt="Dashboard with the outlook for Codex, Claude and Antigravity, and a chart of when the Codex weekly limit runs out" src="docs/screenshots/dashboard-light.png">
 </picture>
+
+The same figures in a terminal:
+
+![Output of agent-runway usage show with a table of limits for each provider](docs/screenshots/terminal.png)
 
 # What It Does
 
@@ -86,7 +90,12 @@ Checked just now
 
 # Dashboard and Endpoint
 
-`agent-runway service status` prints both addresses. The dashboard is at `http://127.0.0.1:7869` by default.
+`agent-runway service status` prints both addresses. The dashboard is at `http://127.0.0.1:7869` by default. It follows the light or dark setting of your system and also fits a phone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.png">
+  <img alt="The dashboard on a phone" src="docs/screenshots/phone-light.png" width="300">
+</picture>
 
 | Request | Answer |
 | :--- | :--- |

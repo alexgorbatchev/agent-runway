@@ -9,7 +9,7 @@ Rust service and CLI that forecast when Codex, Claude and Antigravity usage limi
 - Format: `just fmt`; lint: `just lint`; tests: `just test`, or `just test-affected`
 - Dashboard page alone: `just web check`, `just web fmt`, `just web storybook`; list the rest with `just --list web`
 - Full read-only validation: `just check`, which includes the 90% line and function coverage gate over `src/` and over the page's code and components
-- README screenshots: `just screenshots` (needs `sqlite3` and `agent-browser`; uses made-up data). Retake them in the same change as a visible dashboard change.
+- README screenshots: `just screenshots` (needs `sqlite3`, `agent-browser` and `termctrl`; uses made-up data). Retake them in the same change as a visible change to the dashboard or to `usage show`.
 
 Development requires Rust 1.89 or newer, Bun 1.5 or newer, `just`, and `cargo-llvm-cov` with the `llvm-tools-preview` component.
 

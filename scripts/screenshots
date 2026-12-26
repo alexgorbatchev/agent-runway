@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Photograph the dashboard with made-up providers and history. Never uses a real account.
-# Needs sqlite3 and agent-browser.
+# Needs sqlite3, agent-browser and termctrl.
 set -euo pipefail
 export AGENT=0
 out=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -66,21 +66,25 @@ sleep 2
 
 browser() { agent-browser --session "$session" "$@" >/dev/null; }
 
-# shoot <width> <name>: photograph the whole page at a window width.
-# The window is made as tall as the page, because full-page captures sometimes leave the charts blank.
+# shoot <width> <name>: photograph the page at a window width, down to the end of the first provider.
+# The window is made that tall, because full-page captures sometimes leave the charts blank.
 shoot() {
     browser set viewport "$1" 900 2
     local height
-    height=$(agent-browser --session "$session" eval 'document.documentElement.scrollHeight')
+    height=$(agent-browser --session "$session" eval \
+        'Math.round(document.querySelector("[data-testid=ProviderCard]").getBoundingClientRect().bottom + 16)')
     browser set viewport "$1" "$height" 2
     # Colors fade when the theme changes.
     sleep 1
-    browser screenshot "$out/dashboard-$2.png"
+    browser screenshot "$out/$2.png"
 }
 
 browser open "$url"
 for theme in light dark; do
     browser set media "$theme"
-    shoot 1100 "$theme"
+    shoot 1100 "dashboard-$theme"
+    shoot 390 "phone-$theme"
 done
-shoot 390 phone
+
+termctrl save --format png --cols 116 --rows 26 --hide-cursor --out "$out/terminal.png" -- \
+    env AGENT=0 "${runway[0]}" usage show --state-dir "$state" "${runway[@]:1}" >/dev/null
