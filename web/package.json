@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@alexgorbatchev/storybook-test-runner-bun": "^1.1.6",
-    "@alexgorbatchev/typescript-ai-policy": "github:alexgorbatchev/typescript-ai-policy#328fd205baeeca93fa08bc94693ef8ef39b1041c",
+    "@alexgorbatchev/typescript-ai-policy": "github:alexgorbatchev/typescript-ai-policy#c89246c09538b25e177d9184fa3a92d932f66615",
     "@storybook/react": "^11.1.0",
     "@storybook/react-vite": "^11.1.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -32,8 +32,6 @@
     "bun-plugin-tailwind": "^0.1.2",
     "istanbul-lib-coverage": "^3.2.2",
     "monocart-coverage-reports": "^2.13.2",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
     "playwright": "1.66.1",
     "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5",
