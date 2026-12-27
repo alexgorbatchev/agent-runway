@@ -14,19 +14,29 @@ import {
   RelativeTime,
   Separator,
   Stack,
+  Text,
 } from "@alexgorbatchev/shadcn";
 import { isInUse } from "../lib/limitUtils";
 import type { IProviderProps } from "../types";
 import { LimitPanel } from "./LimitPanel";
+import { StateLabel } from "./StateLabel";
 
 export function ProviderCard({ provider }: IProviderProps): ReactElement {
   const active = provider.limits.filter(isInUse);
   const idle = provider.limits.filter((limit) => !isInUse(limit));
+  const hasAlert = provider.state === "runs_out" || provider.state === "exhausted";
   return (
     <Card role="region" aria-label={provider.name} data-testid="ProviderCard">
       <CardHeader>
         <CardTitle size="lg" role="heading" aria-level={2}>
-          {provider.name}
+          <Stack direction="horizontal" align="baseline" gap="control" wrap>
+            {provider.name}
+            {hasAlert && (
+              <Text render={<span />} size="sm" weight="normal">
+                <StateLabel state={provider.state}>{provider.headline}</StateLabel>
+              </Text>
+            )}
+          </Stack>
         </CardTitle>
         {provider.plan && <CardDescription>Plan: {provider.plan}</CardDescription>}
         {provider.checked_at && (

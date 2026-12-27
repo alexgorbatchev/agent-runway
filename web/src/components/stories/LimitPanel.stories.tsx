@@ -12,7 +12,7 @@ type Story = StoryObj<typeof LimitPanel>;
 export const RunningOut: Story = {
   args: { limit: fixture_runningOut },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Runs out in 1d 8h")).toBeVisible();
+    await expect(canvas.queryByText("Runs out in 1d 8h")).toBeNull();
     await expect(canvas.getByRole("meter", { name: "Used" })).toHaveAttribute("aria-valuenow", "79");
     await expect(canvas.getByText("8% ahead of pace")).toBeVisible();
     await expect(canvas.getByText("Sustainable rate")).toBeVisible();

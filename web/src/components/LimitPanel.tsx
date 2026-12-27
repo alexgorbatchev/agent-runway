@@ -15,7 +15,6 @@ import { isInUse } from "../lib/limitUtils";
 import type { ILimit } from "../types";
 import { LimitChart } from "./LimitChart";
 import { PaceMeter } from "./PaceMeter";
-import { StateLabel } from "./StateLabel";
 
 interface ILimitPanelProps {
   limit: ILimit;
@@ -53,7 +52,6 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
           <Heading level={3} size="base">
             {limit.name}
           </Heading>
-          <StateLabel state={limit.state}>{limit.outlook}</StateLabel>
           {limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
           <DescriptionList orientation="horizontal">
             {facts.map(({ term, details }) => (
