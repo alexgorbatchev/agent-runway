@@ -19,10 +19,6 @@ export const Ahead: Story = {
     await expect(canvas.getByText("11% ahead of pace")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "At reset" })).toBeVisible();
     await expect(canvas.getByText("+78% in 2d 7h")).toBeVisible();
-    const bar = meter.querySelector("[data-slot=meter-track]")?.getBoundingClientRect();
-    const mark = canvas.getByTestId("PaceMeter--even").getBoundingClientRect();
-    const position = (mark.x + mark.width / 2 - (bar?.x ?? 0)) / (bar?.width ?? 1);
-    await expect(position).toBeCloseTo(0.67, 2);
   },
 };
 

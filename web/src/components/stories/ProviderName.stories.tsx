@@ -14,10 +14,10 @@ type Story = StoryObj<typeof ProviderName>;
 
 export const Branded: Story = {
   args: { provider: fixture_missing },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Antigravity")).toBeVisible();
-    const logo = canvas.getByTestId<HTMLImageElement>("ProviderName--antigravity-logo");
-    await logo.decode();
+    const logo = canvasElement.querySelector("img");
+    await logo?.decode();
     await expect(logo).toBeVisible();
     await expect(logo).toHaveAttribute("alt", "");
   },

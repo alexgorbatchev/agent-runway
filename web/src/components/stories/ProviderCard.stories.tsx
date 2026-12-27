@@ -15,7 +15,8 @@ type Story = StoryObj<typeof ProviderCard>;
 export const InUse: Story = {
   args: { provider: fixture_codex },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Codex Runs out in 1d 8h", level: 2 })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Codex", level: 2 })).toBeVisible();
+    await expect(canvas.getByText("Runs out in 1d 8h")).toBeVisible();
     await expect(canvas.getByText("Plan: pro")).toBeVisible();
     await expect(canvas.getByText("just now")).toBeVisible();
     await expect(canvas.getAllByRole("article")).toHaveLength(2);
@@ -34,7 +35,7 @@ export const Lasting: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Codex", level: 2 })).toBeVisible();
-    await expect(canvas.queryByText("Lasts until reset")).toBeNull();
+    await expect(canvas.getByText("Lasts until reset")).toBeVisible();
   },
 };
 

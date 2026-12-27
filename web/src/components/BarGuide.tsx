@@ -10,6 +10,7 @@ import {
   DescriptionTerm,
   Grid,
   GridItem,
+  IconText,
 } from "@alexgorbatchev/shadcn";
 import type { IPace } from "../types";
 import { NumberMark } from "./NumberMark";
@@ -51,7 +52,7 @@ export function BarGuide(): ReactElement {
     <Card role="region" aria-label="How to read the bars" data-testid="BarGuide">
       <CardHeader>
         <CardTitle role="heading" aria-level={2}>
-          <strong>How to read the bars</strong>
+          How to read the bars
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -94,14 +95,13 @@ export function BarGuide(): ReactElement {
             </div>
           </div>
           <GridItem span={{ base: 1, lg: 2 }}>
-            <DescriptionList orientation="aligned">
+            <DescriptionList>
               {PARTS.map(({ term, details }, index) => (
                 <DescriptionListItem key={term}>
                   <DescriptionTerm tone="default">
-                    <span className="-my-1 flex items-center gap-2">
-                      <NumberMark>{index + 1}</NumberMark>
-                      <strong>{term}</strong>
-                    </span>
+                    <IconText line="text" startEnhancer={<NumberMark>{index + 1}</NumberMark>}>
+                      {term}
+                    </IconText>
                   </DescriptionTerm>
                   <DescriptionDetails>{details}</DescriptionDetails>
                 </DescriptionListItem>

@@ -1,33 +1,25 @@
 import type { ReactElement } from "react";
-import { IconText } from "@alexgorbatchev/shadcn";
-import { ClaudeLogo } from "@alexgorbatchev/shadcn/assistant-ui/claude-logo";
-import { OpenAILogo } from "@alexgorbatchev/shadcn/assistant-ui/open-ai-logo";
-import antigravityLogo from "../assets/antigravity.svg";
+import { HarnessName, Text, type TextSize, type TextWeight } from "@alexgorbatchev/shadcn";
 import type { IProviderProps } from "../types";
 
-export function ProviderName({ provider }: IProviderProps): ReactElement {
-  let logo: ReactElement | undefined;
-  switch (provider.id) {
-    case "codex":
-      logo = (
-        <span className="text-muted-foreground">
-          <OpenAILogo />
-        </span>
-      );
-      break;
-    case "claude":
-      logo = <ClaudeLogo />;
-      break;
-    case "agy":
-      logo = <img alt="" src={antigravityLogo} width={16} height={16} data-testid="ProviderName--antigravity-logo" />;
-      break;
-  }
+interface IProviderNameProps extends IProviderProps {
+  size?: TextSize;
+  weight?: TextWeight;
+}
 
+export function ProviderName({ provider, size, weight }: IProviderNameProps): ReactElement {
+  const kind = provider.id === "agy" ? "antigravity" : provider.id;
   return (
     <span data-testid="ProviderName">
-      <IconText line="text" startEnhancer={logo}>
-        {provider.name}
-      </IconText>
+      {kind === "codex" || kind === "claude" || kind === "antigravity" ? (
+        <HarnessName kind={kind} size={size} weight={weight}>
+          {provider.name}
+        </HarnessName>
+      ) : (
+        <Text render={<span />} size={size} weight={weight}>
+          {provider.name}
+        </Text>
+      )}
     </span>
   );
 }

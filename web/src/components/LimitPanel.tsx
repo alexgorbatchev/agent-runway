@@ -1,20 +1,11 @@
 import type { ReactElement } from "react";
-import {
-  DescriptionDetails,
-  DescriptionList,
-  DescriptionListItem,
-  DescriptionTerm,
-  Grid,
-  GridItem,
-  Heading,
-  Stack,
-  Text,
-} from "@alexgorbatchev/shadcn";
+import { Grid, GridItem, Stack, Text, UsageLimitPanel } from "@alexgorbatchev/shadcn";
 import { formatMoment } from "../lib/dateUtils";
 import { isInUse } from "../lib/limitUtils";
 import type { ILimit } from "../types";
 import { LimitChart } from "./LimitChart";
 import { PaceMeter } from "./PaceMeter";
+import { StateLabel } from "./StateLabel";
 
 interface ILimitPanelProps {
   limit: ILimit;
@@ -37,31 +28,28 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
       </article>
     );
   }
-  const facts = [
+  const readings = [
     { term: "Used", details: limit.pace ? null : limit.used },
     { term: "Burn rate", details: limit.burn_rate },
     { term: "Sustainable rate", details: limit.sustainable_rate },
     { term: "Unused at reset", details: limit.unused_at_reset },
     { term: "Runs out", details: limit.runs_out_at && formatMoment(Date.parse(limit.runs_out_at)) },
     { term: "Resets", details: limit.resets_at && formatMoment(Date.parse(limit.resets_at)) },
-  ].filter(({ details }) => details);
+  ];
+  const facts = readings.flatMap(({ term, details }) => (details ? [{ label: term, value: details }] : []));
   return (
     <article aria-label={limit.name} data-testid="LimitPanel">
       <Grid columns={{ base: 1, lg: 3 }} gap="section">
-        <Stack gap="control">
-          <Heading level={3} size="base">
-            {limit.name}
-          </Heading>
-          {limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
-          <DescriptionList orientation="horizontal">
-            {facts.map(({ term, details }) => (
-              <DescriptionListItem key={term}>
-                <DescriptionTerm>{term}</DescriptionTerm>
-                <DescriptionDetails>{details}</DescriptionDetails>
-              </DescriptionListItem>
-            ))}
-          </DescriptionList>
-        </Stack>
+        <UsageLimitPanel
+          title={limit.name}
+          status={
+            <StateLabel state={limit.state} size="sm">
+              {limit.outlook}
+            </StateLabel>
+          }
+          meter={limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
+          facts={facts}
+        />
         {limit.chart && (
           <GridItem span={{ base: 1, lg: 2 }}>
             <LimitChart

@@ -1,11 +1,14 @@
 import type { ReactElement } from "react";
 import { CircleCheckIcon, CircleDashedIcon, CircleXIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
-import { IconText } from "@alexgorbatchev/shadcn";
+import { Alert, AlertTitle, Text, type TextSize, type TextTone, type TextWeight } from "@alexgorbatchev/shadcn";
 import type { State } from "../types";
 
 interface IStateLabelProps {
   state: State;
   children: string;
+  size?: TextSize;
+  weight?: TextWeight;
+  alert?: boolean;
 }
 
 const ICONS: Record<State, LucideIcon> = {
@@ -14,27 +17,43 @@ const ICONS: Record<State, LucideIcon> = {
   lasts: CircleCheckIcon,
   unknown: CircleDashedIcon,
 };
-const TONES: Record<State, string> = {
-  exhausted: "text-destructive",
-  runs_out: "text-warning",
-  lasts: "text-success",
-  unknown: "text-muted-foreground",
+
+const TONES: Record<State, TextTone> = {
+  exhausted: "destructive",
+  runs_out: "warning",
+  lasts: "success",
+  unknown: "muted",
 };
 
 /** A prediction with the icon of its state. The words carry the meaning on their own. */
-export function StateLabel({ state, children }: IStateLabelProps): ReactElement {
+export function StateLabel({ state, children, size, weight, alert = false }: IStateLabelProps): ReactElement {
   const Icon = ICONS[state];
-  return (
-    <span data-testid="StateLabel" data-state={state}>
-      <IconText
-        startEnhancer={
-          <span className={TONES[state]}>
-            <Icon aria-hidden="true" size="1em" />
-          </span>
-        }
+  if (alert && (state === "runs_out" || state === "exhausted")) {
+    return (
+      <Alert
+        variant={state === "runs_out" ? "warning" : "destructive"}
+        role="note"
+        data-testid="StateLabel"
+        data-state={state}
       >
-        {children}
-      </IconText>
-    </span>
+        <Icon aria-hidden="true" />
+        <AlertTitle>{children}</AlertTitle>
+      </Alert>
+    );
+  }
+  return (
+    <Text
+      render={<span />}
+      size={size}
+      weight={weight}
+      tone={TONES[state]}
+      tabular
+      iconLine="text"
+      startEnhancer={<Icon aria-hidden="true" size="1em" />}
+      data-testid="StateLabel"
+      data-state={state}
+    >
+      {children}
+    </Text>
   );
 }

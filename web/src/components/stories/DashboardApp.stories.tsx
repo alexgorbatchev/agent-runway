@@ -14,12 +14,12 @@ type Story = StoryObj<typeof DashboardApp>;
 
 export const Populated: Story = {
   args: { store: factory_store([true]) },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(await canvas.findByRole("region", { name: "Codex" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "Antigravity" })).toBeVisible();
     await expect(canvas.getAllByTestId("OpenAILogo")).toHaveLength(2);
     await expect(canvas.getAllByTestId("ClaudeLogo")).toHaveLength(2);
-    await expect(canvas.getAllByTestId("ProviderName--antigravity-logo")).toHaveLength(2);
+    await expect(canvasElement.querySelectorAll('[data-testid="ProviderName"] img')).toHaveLength(2);
     await expect(canvas.getByRole("list", { name: "Chart legend" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "How to read the bars" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "View as JSON" })).toHaveAttribute("href", "/api/v1/usage");
