@@ -116,6 +116,38 @@ fn wait_until(what: &str, mut done: impl FnMut() -> bool) {
 }
 
 #[test]
+fn keeps_serving_when_nothing_reads_its_address() {
+    let world = World::new();
+    let mut child = world
+        .command(&["service", "run", "--listen", "127.0.0.1:0"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    // Closed before the service announces itself, as when its output goes to `head -n 0`.
+    drop(child.stdout.take());
+    let mut service = Service {
+        child,
+        address: String::new(),
+    };
+    let details = world.state().join("service.json");
+    wait_until("the service address", || {
+        let Ok(text) = fs::read(&details) else {
+            return false;
+        };
+        let Ok(running) = serde_json::from_slice::<Value>(&text) else {
+            return false;
+        };
+        let url = running["url"].as_str().unwrap();
+        service.address = url.strip_prefix("http://").unwrap().to_owned();
+        true
+    });
+    service.wait_for_figures();
+    assert_eq!(service.json("/health").1["status"], "ok");
+    service.stop("-TERM");
+}
+
+#[test]
 fn serves_the_dashboard_and_the_endpoint() {
     let world = World::new();
     let service = Service::start(&world, &["--allow-host", "runway.example"]);

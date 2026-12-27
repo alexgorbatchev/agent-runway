@@ -17,7 +17,7 @@ use serde_json::json;
 use std::{
     env,
     ffi::OsString,
-    io::Write,
+    io::{self, Write},
     net::SocketAddr,
     path::{Path, PathBuf},
     time::{Duration, Instant},
@@ -380,16 +380,20 @@ async fn serve(
 ) -> Result<()> {
     let collector = collector(args, &state_dir)?;
     server::run(settings(args, state_dir)?, collector, |running| {
-        if mode == Mode::Agent {
-            writeln!(out, "dashboard:{} endpoint:{0}/api/v1/usage", running.url)?;
+        let announced = if mode == Mode::Agent {
+            writeln!(out, "dashboard:{} endpoint:{0}/api/v1/usage", running.url)
         } else {
             writeln!(
                 out,
                 "Dashboard: {}\nEndpoint:  {0}/api/v1/usage",
                 running.url
-            )?;
+            )
+        };
+        match announced.and_then(|()| out.flush()) {
+            // The service outlives whoever read its address, such as `head`.
+            Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+            result => Ok(result?),
         }
-        Ok(out.flush()?)
     })
     .await
 }
