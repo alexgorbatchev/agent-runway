@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@alexgorbatchev/shadcn": "github:alexgorbatchev/shadcn#e35835d8b40259079ab78b3301a9f63670ac2879",
+    "@alexgorbatchev/shadcn": "github:alexgorbatchev/shadcn#761682ea880073e370a1186e56bfbb3594473618",
     "@base-ui/react": "1.10.0",
     "@base-ui/utils": "0.6.0",
     "class-variance-authority": "^0.7.1",
