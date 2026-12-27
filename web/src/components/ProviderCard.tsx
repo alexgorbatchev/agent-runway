@@ -19,6 +19,7 @@ import {
 import { isInUse } from "../lib/limitUtils";
 import type { IProviderProps } from "../types";
 import { LimitPanel } from "./LimitPanel";
+import { ProviderName } from "./ProviderName";
 import { StateLabel } from "./StateLabel";
 
 export function ProviderCard({ provider }: IProviderProps): ReactElement {
@@ -30,7 +31,7 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
       <CardHeader>
         <CardTitle size="lg" role="heading" aria-level={2}>
           <Stack direction="horizontal" align="baseline" gap="control" wrap>
-            {provider.name}
+            <ProviderName provider={provider} />
             {hasAlert && (
               <Text render={<span />} size="sm" weight="normal">
                 <StateLabel state={provider.state}>{provider.headline}</StateLabel>

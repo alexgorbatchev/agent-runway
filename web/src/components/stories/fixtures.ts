@@ -97,7 +97,7 @@ export const fixture_signedOut: IProvider = {
 
 export const fixture_dashboard: IDashboard = {
   generated_at: new Date(NOW * 1_000).toISOString(),
-  providers: [fixture_codex, fixture_missing],
+  providers: [fixture_codex, fixture_signedOut, fixture_missing],
 };
 
 /** A store whose loads succeed or fail in this order, and whose later loads repeat the last one. */

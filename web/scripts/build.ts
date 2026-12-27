@@ -7,6 +7,7 @@ const result = await Bun.build({
   minify: true,
   reactCompiler: true,
   plugins: [tailwind],
+  loader: { ".svg": "dataurl" },
   naming: { entry: "app.[ext]", asset: "app.[ext]" },
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
 });

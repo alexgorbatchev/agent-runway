@@ -17,6 +17,9 @@ export const Populated: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("region", { name: "Codex" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "Antigravity" })).toBeVisible();
+    await expect(canvas.getAllByTestId("OpenAILogo")).toHaveLength(2);
+    await expect(canvas.getAllByTestId("ClaudeLogo")).toHaveLength(2);
+    await expect(canvas.getAllByTestId("ProviderName--antigravity-logo")).toHaveLength(2);
     await expect(canvas.getByRole("list", { name: "Chart legend" })).toBeVisible();
     await expect(canvas.getByRole("region", { name: "How to read the bars" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "View as JSON" })).toHaveAttribute("href", "/api/v1/usage");
