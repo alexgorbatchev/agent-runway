@@ -1,4 +1,4 @@
-import type { Preview } from "@storybook/react-vite";
+import type { Preview } from "storybook-react-rsbuild";
 import { DensityProvider, ThemeProvider } from "@alexgorbatchev/shadcn";
 import { assertIconAlignment } from "@alexgorbatchev/shadcn/testing";
 import "../src/styles.css";
