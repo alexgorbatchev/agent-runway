@@ -36,12 +36,12 @@ const PARTS = [
   {
     term: "Even pace",
     details:
-      "The mark shows where the bar would end if you had spread your use evenly. It moves with time: 0% right after a reset, 100% at the next one.",
+      "The vertical line shows where the bar would end if you spread 100% of the quota evenly across the window. It moves from 0% to 100% between resets.",
   },
   {
     term: "Pace",
     details:
-      "The gap between the end of the bar and the mark. Ideally the bar keeps up with the mark, so both reach 100% at the reset and nothing goes unused. A bar short of the mark is under pace, with room to use more. A bar past the mark is ahead of pace: at that average, the limit runs out before it resets.",
+      "To use most of your quota, aim for the filled bar to end just left of the line. The gap gives you a buffer for busier days. If the bar is past the line and you keep up that average pace, you'll run out before the reset.",
   },
   { term: "At reset", details: "What the next reset gives back, and when: here 40% in 2 days and 2 hours." },
 ];
