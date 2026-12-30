@@ -44,4 +44,4 @@ test-stories:
     bun scripts/test-stories.ts
 
 storybook:
-    bun run storybook dev --port 6006
+    bun --bun run storybook dev --port 6006

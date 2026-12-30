@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
 import { ProviderCard } from "../ProviderCard";
 import { fixture_codex, fixture_firstReading, fixture_lasting, fixture_missing, fixture_signedOut } from "./fixtures";

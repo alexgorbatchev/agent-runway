@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import type { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
 import { DashboardApp } from "../DashboardApp";
 import { factory_store } from "./fixtures";

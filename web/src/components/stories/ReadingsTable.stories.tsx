@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import type { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
 import { Collapsible } from "@alexgorbatchev/shadcn";
 import { ReadingsTable } from "../ReadingsTable";

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "storybook-react-rsbuild";
+import type { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
 import { LimitChart } from "../LimitChart";
 import { fixture_firstReading, fixture_runningOut } from "./fixtures";
