@@ -40,12 +40,12 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
         {(firstChart || provider.checked_at) && (
           <CardAction>
             <Stack direction="horizontal" align="baseline" justify="end" gap="panel" wrap>
-              {firstChart && <ReadingsTrigger limitName={firstChart.name} />}
               {provider.checked_at && (
                 <Text size="xs" tone="muted">
                   Checked <RelativeTime value={provider.checked_at} />
                 </Text>
               )}
+              {firstChart && <ReadingsTrigger limitName={firstChart.name} />}
             </Stack>
           </CardAction>
         )}
