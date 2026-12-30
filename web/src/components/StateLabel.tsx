@@ -1,6 +1,14 @@
 import type { ReactElement } from "react";
 import { CircleCheckIcon, CircleDashedIcon, CircleXIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react";
-import { Alert, AlertTitle, Text, type TextSize, type TextTone, type TextWeight } from "@alexgorbatchev/shadcn";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Text,
+  type TextSize,
+  type TextTone,
+  type TextWeight,
+} from "@alexgorbatchev/shadcn";
 import type { State } from "../types";
 
 interface IStateLabelProps {
@@ -9,6 +17,7 @@ interface IStateLabelProps {
   size?: TextSize;
   weight?: TextWeight;
   alert?: boolean;
+  description?: string | null;
 }
 
 const ICONS: Record<State, LucideIcon> = {
@@ -26,7 +35,14 @@ const TONES: Record<State, TextTone> = {
 };
 
 /** A prediction with the icon of its state. The words carry the meaning on their own. */
-export function StateLabel({ state, children, size, weight, alert = false }: IStateLabelProps): ReactElement {
+export function StateLabel({
+  state,
+  children,
+  size,
+  weight,
+  alert = false,
+  description,
+}: IStateLabelProps): ReactElement {
   const Icon = ICONS[state];
   if (alert && (state === "runs_out" || state === "exhausted")) {
     return (
@@ -38,6 +54,7 @@ export function StateLabel({ state, children, size, weight, alert = false }: ISt
       >
         <Icon aria-hidden="true" />
         <AlertTitle>{children}</AlertTitle>
+        {description && <AlertDescription>{description}</AlertDescription>}
       </Alert>
     );
   }

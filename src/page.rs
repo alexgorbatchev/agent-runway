@@ -33,6 +33,7 @@ pub struct Provider {
     pub state: State,
     pub headline: String,
     pub detail: String,
+    pub before_reset: Option<String>,
     /// Why the figures are missing or old.
     pub notice: Option<String>,
     /// Where the page's button for signing in leads.
@@ -94,6 +95,7 @@ pub fn build(store: &Store, report: &Report) -> Result<Dashboard> {
                 state: headline.state,
                 headline: headline.title,
                 detail: headline.detail,
+                before_reset: headline.before_reset,
                 notice: notice(provider),
                 sign_in_url: provider.sign_in_url.clone(),
                 limits: provider

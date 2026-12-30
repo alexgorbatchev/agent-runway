@@ -4,7 +4,7 @@ description: Use when checking how much of a Codex, Claude or Antigravity (agy) 
 author: alexgorbatchev
 metadata:
   created_on: 2026-12-25 16:55
-  last_modified: 2026-12-27 07:50
+  last_modified: 2026-12-29 16:45
   status: current
 ---
 
@@ -35,7 +35,7 @@ Figures up to 6 minutes old are reused. Older ones, or `--refresh`, start the pr
 
 `AGENT=1 agent-runway service status` prints `dashboard:` and `endpoint:` when the service runs. Get the user's agreement before `service install`, which starts it at every sign-in (launchd on macOS, a systemd user unit on Linux).
 
-The dashboard shows an outlook for each active limit above its usage bar.
+The dashboard shows an outlook for each active limit above its usage bar. A provider's summary card shows how long before reset its first limit is projected to run out.
 
 | Request | Answer |
 | :--- | :--- |

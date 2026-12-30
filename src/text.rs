@@ -135,6 +135,7 @@ pub struct Headline {
     pub state: State,
     pub title: String,
     pub detail: String,
+    pub before_reset: Option<String>,
 }
 
 pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
@@ -157,6 +158,7 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
             state: State::Exhausted,
             title: "Used up".into(),
             detail: format!("{}{reset}", limit.name),
+            before_reset: None,
         };
     }
     if let Some(limit) = of(State::RunsOut).min_by_key(|limit| limit.runs_out_at) {
@@ -167,6 +169,13 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
                 Some(at) => format!("{}, resets {}", limit.name, until(at, now)),
                 None => limit.name.clone(),
             },
+            before_reset: limit
+                .resets_at
+                .zip(limit.runs_out_at)
+                .filter(|(reset, run_out)| reset > run_out)
+                .map(|(reset, run_out)| {
+                    format!("{} before reset", duration((reset - run_out).num_seconds()))
+                }),
         };
     }
     if let Some(limit) = of(State::Lasts).max_by(|a, b| projected(a).total_cmp(&projected(b))) {
@@ -178,6 +187,7 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
                 Some(unused) => format!("{}, {unused} unused at reset", limit.name),
                 None => limit.name.clone(),
             },
+            before_reset: None,
         };
     }
     Headline {
@@ -189,6 +199,7 @@ pub fn headline(provider: &ProviderReport, now: DateTime<Utc>) -> Headline {
         }
         .into(),
         detail: problem(provider).unwrap_or_else(|| "The burn rate needs more readings".into()),
+        before_reset: None,
     }
 }
 
@@ -350,14 +361,20 @@ mod tests {
 
         provider.limits.push(limit(State::RunsOut, None));
         assert_eq!(headline(&provider, now).detail, "X");
+        assert_eq!(headline(&provider, now).before_reset, None);
         let mut sooner = limit(State::RunsOut, Some(9_000));
         sooner.runs_out_at = Some(time(3_600));
         provider.limits.push(sooner);
         assert_eq!(title(&provider), "Runs out in 1h");
         assert_eq!(headline(&provider, now).detail, "X, resets in 2h 30m");
+        assert_eq!(
+            headline(&provider, now).before_reset.as_deref(),
+            Some("1h 30m before reset")
+        );
 
         provider.limits.push(limit(State::Exhausted, Some(9_000)));
         assert_eq!(title(&provider), "Used up");
+        assert_eq!(headline(&provider, now).before_reset, None);
     }
 
     #[test]
