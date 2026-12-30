@@ -1,17 +1,20 @@
 import type { ReactElement } from "react";
-import { Grid, GridItem, Stack, Text, UsageLimitPanel } from "@alexgorbatchev/shadcn";
+import { Collapsible, Grid, GridItem, Stack, Text, UsageLimitPanel } from "@alexgorbatchev/shadcn";
 import { formatMoment } from "../lib/dateUtils";
 import { isInUse } from "../lib/limitUtils";
 import type { ILimit } from "../types";
 import { LimitChart } from "./LimitChart";
 import { PaceMeter } from "./PaceMeter";
+import { ReadingsTable } from "./ReadingsTable";
+import { ReadingsTrigger } from "./ReadingsTrigger";
 import { StateLabel } from "./StateLabel";
 
 interface ILimitPanelProps {
   limit: ILimit;
+  hasHeaderReadings?: boolean;
 }
 
-export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
+export function LimitPanel({ limit, hasHeaderReadings = false }: ILimitPanelProps): ReactElement {
   if (!isInUse(limit)) {
     return (
       <article aria-label={limit.name} data-testid="LimitPanel">
@@ -37,6 +40,16 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
     { term: "Resets", details: limit.resets_at && formatMoment(Date.parse(limit.resets_at)) },
   ];
   const facts = readings.flatMap(({ term, details }) => (details ? [{ label: term, value: details }] : []));
+  const chart = limit.chart && (
+    <>
+      <LimitChart
+        chart={limit.chart}
+        label={`${limit.name}: ${limit.used} used. ${limit.outlook}.`}
+        willRunOut={limit.runs_out_at !== null}
+      />
+      <ReadingsTable points={limit.chart.points} />
+    </>
+  );
   return (
     <article aria-label={limit.name} data-testid="LimitPanel">
       <Grid columns={{ base: 1, lg: 3 }} gap="section">
@@ -50,13 +63,18 @@ export function LimitPanel({ limit }: ILimitPanelProps): ReactElement {
           meter={limit.pace && <PaceMeter pace={limit.pace} used={limit.used} />}
           facts={facts}
         />
-        {limit.chart && (
+        {chart && (
           <GridItem span={{ base: 1, lg: 2 }}>
-            <LimitChart
-              chart={limit.chart}
-              label={`${limit.name}: ${limit.used} used. ${limit.outlook}.`}
-              willRunOut={limit.runs_out_at !== null}
-            />
+            {hasHeaderReadings ? (
+              chart
+            ) : (
+              <Collapsible>
+                <Stack align="end">
+                  <ReadingsTrigger limitName={limit.name} />
+                </Stack>
+                {chart}
+              </Collapsible>
+            )}
           </GridItem>
         )}
       </Grid>

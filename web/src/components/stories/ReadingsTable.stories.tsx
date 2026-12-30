@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "storybook-react-rsbuild";
 import { expect } from "storybook/test";
+import { Collapsible } from "@alexgorbatchev/shadcn";
 import { ReadingsTable } from "../ReadingsTable";
 import { fixture_points } from "./fixtures";
 
@@ -14,9 +15,12 @@ type Story = StoryObj<typeof ReadingsTable>;
 
 const Default: Story = {
   args: { points: fixture_points },
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.queryByRole("table")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "View readings" }));
+  render: (args) => (
+    <Collapsible defaultOpen>
+      <ReadingsTable {...args} />
+    </Collapsible>
+  ),
+  play: async ({ canvas }) => {
     await expect(await canvas.findByRole("table")).toBeVisible();
     // Every third of the 60 readings, newest first, below the header.
     const rows = canvas.getAllByRole("row");

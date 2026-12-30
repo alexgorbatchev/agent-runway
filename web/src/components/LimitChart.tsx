@@ -5,7 +5,6 @@ import { chartRows } from "../lib/chartRows";
 import { formatMoment, formatTick } from "../lib/dateUtils";
 import { timeTicks } from "../lib/timeTicks";
 import type { ILimitChart } from "../types";
-import { ReadingsTable } from "./ReadingsTable";
 
 interface ILimitChartProps {
   chart: ILimitChart;
@@ -115,7 +114,6 @@ export function LimitChart({ chart, label, willRunOut }: ILimitChartProps): Reac
           />
         </ComposedChart>
       </ChartContainer>
-      <ReadingsTable points={chart.points} />
     </div>
   );
 }

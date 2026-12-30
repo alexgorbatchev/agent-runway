@@ -11,30 +11,42 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Collapsible,
   RelativeTime,
   Separator,
   Stack,
+  Text,
 } from "@alexgorbatchev/shadcn";
 import { isInUse } from "../lib/limitUtils";
 import type { IProviderProps } from "../types";
 import { LimitPanel } from "./LimitPanel";
 import { ProviderName } from "./ProviderName";
+import { ReadingsTrigger } from "./ReadingsTrigger";
 
 export function ProviderCard({ provider }: IProviderProps): ReactElement {
   const active = provider.limits.filter(isInUse);
   const idle = provider.limits.filter((limit) => !isInUse(limit));
+  const firstChart = active.find(({ chart }) => chart);
   return (
-    <Card role="region" aria-label={provider.name} data-testid="ProviderCard">
-      <CardHeader>
+    <Collapsible
+      key={firstChart?.id}
+      render={<Card role="region" aria-label={provider.name} data-testid="ProviderCard" />}
+    >
+      <CardHeader wrap={Boolean(firstChart)}>
         <CardTitle size="lg" role="heading" aria-level={2}>
           <ProviderName provider={provider} size="lg" weight="semibold" />
         </CardTitle>
         {provider.plan && <CardDescription>Plan: {provider.plan}</CardDescription>}
-        {provider.checked_at && (
+        {(firstChart || provider.checked_at) && (
           <CardAction>
-            <CardDescription>
-              Checked <RelativeTime value={provider.checked_at} />
-            </CardDescription>
+            <Stack direction="horizontal" align="baseline" justify="end" gap="panel" wrap>
+              {firstChart && <ReadingsTrigger limitName={firstChart.name} />}
+              {provider.checked_at && (
+                <Text size="xs" tone="muted">
+                  Checked <RelativeTime value={provider.checked_at} />
+                </Text>
+              )}
+            </Stack>
           </CardAction>
         )}
       </CardHeader>
@@ -56,7 +68,7 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
           {active.map((limit, index) => (
             <Stack key={limit.id} gap="panel">
               {index > 0 && <Separator />}
-              <LimitPanel limit={limit} />
+              <LimitPanel limit={limit} hasHeaderReadings={limit.id === firstChart?.id} />
             </Stack>
           ))}
           {active.length > 0 && idle.length > 0 && <Separator />}
@@ -69,6 +81,6 @@ export function ProviderCard({ provider }: IProviderProps): ReactElement {
           )}
         </Stack>
       </CardContent>
-    </Card>
+    </Collapsible>
   );
 }

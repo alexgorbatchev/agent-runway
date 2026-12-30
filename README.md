@@ -93,6 +93,8 @@ Checked just now
 
 `agent-runway service status` prints both addresses. The dashboard is at `http://127.0.0.1:7869` by default. It follows the light or dark setting of your system and also fits a phone. Each active limit shows its outlook above the usage bar. The bar shows the used share, a mark for the even pace, and what the next reset gives back, such as `+78% in 2d 6h`. Aim for the filled bar to end just left of the mark if you want to use most of the quota with room for busier days. "How to read the bars" at the end of the page explains each part.
 
+Select **View readings** beside **Checked** to expand the first chart's usage table. Additional charts have their own button above the plot.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.png">
   <img alt="The dashboard on a phone" src="docs/screenshots/phone-light.png" width="300">
