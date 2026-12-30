@@ -38,11 +38,7 @@ const PARTS = [
     details:
       "The vertical line shows where the bar would end if you spread 100% of the quota evenly across the window. It moves from 0% to 100% between resets.",
   },
-  {
-    term: "Pace",
-    details:
-      "To use most of your quota, aim for the filled bar to end just left of the line. The gap gives you a buffer for busier days. If the bar is past the line and you keep up that average pace, you'll run out before the reset.",
-  },
+  { term: "Pace", details: "Keep the gap small, with the bar just left of the line." },
   { term: "At reset", details: "What the next reset gives back, and when: here 40% in 2 days and 2 hours." },
 ];
 
